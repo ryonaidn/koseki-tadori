@@ -4,8 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>戸籍を辿る</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b23a26'/%3E%3Ctext x='32' y='46' font-family='Hiragino Mincho ProN, Yu Mincho, Noto Serif JP, serif' font-size='37' font-weight='bold' fill='%23fff8f2' text-anchor='middle'%3E%E6%88%B8%3C/text%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAKUUlEQVR4nO3da3BU5R3H8d/e3IQEGBJIwAiB4WJTaGACBgkoLbyAziidsR3Gdoa2My19AfJCilUH0SIo7UAJilMLVDoday+xjkGFgiIFq4ECBZJyt9xCEkJCQsj9spe+YMCEJLvn7J5znj3/8/u8Izkb/ky+PHn2ZPccFxLEBwUTwqpnoNgtKDnvUj0DACgbggHLpipwS/9SRuxMVsZt+l/EiKk7s+M27YszZIrErLAN/6IMmfQwOmy3kV+MMZNeRjdjyP8OhkxGMGK1jnuFZsxkFCNaiitoxkxGi7epmJZ4hkxWiGULonuFZsxklVha0xU0Yyar6W1Oc9CMmVTR056h56GJVNMUNFdnUk1rg1GDZsyUKLS0GDFoxkyJJlqT3EOTKP0GzdWZElWkNvsMmjFTouuvUW45SJReQXN1Jrvoq1Wu0CRKj6C5OpPd3NssV2gShUGTKHeD5naD7Kp7u1yhSRQGTaK4AW43yP7uNMwVmkRh0CQKgyZRXNw/kyRcoUkUBk2iMGgShUGTKAyaRGHQDpI2MRdur1f1GKZi0A6RNmkyZhRuQcFrv0dy5gjV45iGQTtA0rAMTFu9Hm6vD0NyJmH21neQOeMR1WOZgkEL5/H7kb/mN/APSbv7Md/AQchfuxE5i5fB5ZaVgKx/DfUyecUqDJ6Q0/sTLhfGff9HmLHxd/CnpVs/mEkYtGDjnvwhsubOj3hMem4eHt3yDtImTbZoKnMxaKEy8gvwtcVPaTo2KX0oZmzcgjFPPGnyVOZj0AKlPDAKeatehcul/dvr9nox6akVyHvhFXiSkk2czlwMWhjvgBTkr90IX0pqTI/PmjMPsza/ZdtTe7Z7+ai0Z+VGcrndmPbyBmQ+PCvur9XZcBNHf/ks6sqOGTCZdWwX9JRfvISR8x9XPYYjhAIBnNy8Hlc+fE/1KJrZbrmrPXpI9QiO4fZ6kfv080j7xhTVo2hmu1/s1x47DITDgCvu+5xTBKHOTtz63zlUf7Ef9SdLVY+jme22HESR2G7LQRQJgyZRGDSJwqBJFAZNojBoEoVBC5U6arTqEZQQG7Q/LR3Zjz0B74AU1aNYbsQjc/DNPxRh8s9Xwn3ffarHsZTYX6ykjszGt/74HoLtbajavxflu4pt9RuvWA2dMg3Tf/063L7bITdeOI+jq59DS0W54smsIT7o7pqvXkH5zmJUfLwTHQ31iiYzz+DxD6KgcGuvn0qB1haUrl+DqgN7FU1mHUcFfUcoEMD1g5+hfNcO1B45iHAoZPF0xku5/wHM3Ly9x5th73WpuAinf1uIUKDLwsms5cigu2u/UYOruz9E+T92oPValQWTGc+flo5Zm7djwIisqMc2nDuN/6x+Dq3V9vy3RuP4oO8Kh3Hj+BGU79qBa5//E6HOTvOGM5AvJRUFm7Zi0NgJmh/T1dyEE796CdUln5k4mRoM2sEuFL2NM9veQDgYVD2KYcSetqPoxi5chIJN25A0LEP1KIZh0A6XNjEXs7f9BcMemqF6FEPY7h0rZrpQ9DbOvvWm6jF0y5g+Ew+9vD7mxwfb2xFoaTZwInUYdDfhYBChLns8GewuHONpuNbqKpTvLMal9/+KQGurwVOpwaAdqnLfHhxbu1L1GIbjHtqhgm1tqkcwBYMmURg0icKgSRQGTaIwaBKFQZMoDJpEYdAkCoMmURg0icKgSRQGTaLIDZpX+HcksUHHcrcsu7wxlvonN2iP/pd6h7rkXq/CKQQH7dH9mKAN361CPYkN2h1D0Fyh7U9s0DHtoblC257coGPZQ/NJoe2JDdqTlKT7Mdxy2J/Yd33HcqHzqS+uw9QX15kwDVlF7ArtTXHelfuJK3QPXU2NtrxWtNvnc+StN/oiNmhfDN/gTxZ+G8GODhOmMVfmw7OQ/+om1WMkBMFbjlRdx3fU19kyZupJbNC+1IG6jm+trjRpErKS2KD1XvPYrrejoJ7EBp08LFPX8QxaBrlBZ+gLuqXSGffxA26fzak5UqJ6DFOIPMvhGzgInqRkXY+5efaUSdMkhnA4hPqyE6jctxuVn+4Wcz3oe4kMWu92I9DagpbyKyZNo0A4jM7GW2ipvIr6/x5HXdlx1J8sRVdTo+rJTCczaJ3bjYazpxAO2+8XKnfUlR3HgcU/AAAEWprRfqNW9M01IxEZdErWKF3H3zxz0qRJrBFobUHjhfOqx0gIIp8UDhqn/SaUwO0VmmQQGfTg8Q9qPjYUCKCu9JiJ05CVxAXt9vqQOmqM5uNvHDuMruYmEyciK4kLeuCYsXB7tT81uPavfSZOQ1YTF7Se7UY4HML1L+TdwN3J5AU9TnvQ9WUn0NFQb+I0ZDVxQQ/Ny9d8bNWBvSZOQiqICnrAiPuROmq0pmO7mptQsecjcwciy4kKOmP6LM3HXt7xLgJtMl/P4GSigs6cPlPTcaGuTlx6/28mT0MqiAna4/cjfco0TcdWfLwTHfV1Jk9EKogJOn3yVHj8/ugHhsO4UPQn8wciJcQEPeLRuZqOu7rnIzRfFfRSUepBRNC+1IHImjsv6nGdDTdx6s1CCyYiVUQEPXLeY/D4o1/L7uQbGxzxIncnExF09oLvRT2m5nAJKvftsWAaUsn2QQ/Ny0fqyOyIxwTb21BWyIswOoHtgx79neir85mtm9F2/ZoF05Bqtg46OWM4hhfMjnhM5ae7cam4yKKJSDVbB53z06URbw5068tzKN2wxsKJSDXbBj0kZxKy5s7v9/NtNdU4/MLTvACjw9g26IlLl/d7t9iOhnocXLEE7bU1Fk9Fqtky6Kw58zDk67l9fq6rqRH/fnYZWiqcc2kv+ortrsvh8fuR87NlfX6uva4Wh55ZiqbLFy2eihKF7YIeu3ARkjOG9/p4S1UFDj2zhFcRdThbbTkGjZuA8Yt+0uvjN04cxedLf8yYyT4rtMfvx9SVr8Dt9fX4+MW//xmnt7yGcDCoaDJKJLYJeuKS5UjN/uoCMl1NjSgrXIeq/Z8onIoSjS2CHjl/AbIf/+7dP9ccLkHp+jVor6tVOBUlooQPOm1iLnKXPw/g9qp8euvrKN9ZrHYoSlgJHbTb60XeqnVwuT24vONdnN3+Jl/PTBEldNChQAClG9ago74OjRe/VD0O2UBCBw0AtUcPqR6BbMRW56GJomHQJAqDJlEYNInCoEkUBk2iuBeUnO/7bR9ENrOg5LyLKzSJwqBJFAZNoriB23sP1YMQxeNOw1yhSRQGTaLcDZrbDrKr7u1yhSZRGDSJ0iNobjvIbu5tlis0idIraK7SZBd9tcoVmkTpM2iu0pTo+mu03xWaUVOiitQmtxwkSsSguUpToonWZNQVmlFTotDSoqYtB6Mm1bQ2yD00iaI5aK7SpIqe9nSt0IyarKa3Od1bDkZNVomltbji/KBgQjiexxP1JZ5FM64nhVytyWjxNhX3WQ5GTUYxoiVDY+QWhGJh5KJo6Hlortakl9HNmBYgV2uKxKzFz/QVlWFTd2b/FLd0i8C4ncnKraiyPS/jlk3V86mEeRLHwO0tUU4I/B/NgQc0mKEAcwAAAABJRU5ErkJggg==" />
+    <title>戸籍を辿る｜家系図と請求の管理</title>
+    <meta name="description" content="戸籍を辿る — 戸籍から読み取った家族を家系図に組み立て、子ども側からも先祖を遡れるアプリ。戸籍の請求・取得の管理と、辿り方ガイド付き。" />
+    <meta property="og:site_name" content="戸籍を辿る" />
+    <meta property="og:title" content="戸籍を辿る" />
+    <meta property="og:description" content="戸籍から読み取った家族を家系図に組み立て、子ども側からも先祖を遡れるアプリ。戸籍の請求・取得の管理と、辿り方ガイド付き。" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="戸籍を辿る" />
+    <meta name="twitter:description" content="戸籍から読み取った家族を家系図に組み立て、子ども側からも先祖を遡れるアプリ。戸籍の請求・取得の管理と、辿り方ガイド付き。" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -70,6 +79,16 @@
       :focus-visible { outline: 2px solid var(--shu); outline-offset: 2px; }
 
       .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- Site header ---------- */
+      .site-header { padding: 30px 0 4px; }
+      .site-header .site-name {
+        margin: 0; font-size: 40px; font-weight: 900; line-height: 1.25; letter-spacing: .04em;
+      }
+      .site-header .site-name .accent { color: var(--shu); }
+      .site-header .site-tagline { margin: 6px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+      .site-header .site-rule { margin-top: 16px; border: none; border-top: 3px double var(--line-strong); }
+      @media (max-width: 640px) { .site-header .site-name { font-size: 32px; } }
 
       /* ---------- Tabs ---------- */
       .tabs {
@@ -408,11 +427,63 @@
       .date-preview { margin: 4px 0 0; font-size: 12.5px; font-weight: 500; color: var(--ai); min-height: 1.35em; }
       .date-preview.warn { color: var(--shu); }
       .chip .chip-years { font-size: 11px; opacity: .72; margin-left: 3px; }
+      /* ---------- Children tags / view mode / ancestor bar ---------- */
+      .child-tag {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--ai-soft); color: var(--ink); border-radius: 999px;
+        padding: 3px 6px 3px 12px; font-size: 13px;
+      }
+      .child-tag button {
+        border: none; background: transparent; color: var(--ai); font-size: 15px;
+        min-height: 1.8rem; min-width: 1.8rem; padding: 0; line-height: 1; border-radius: 50%;
+      }
+      .field .mini-hint { margin: 5px 0 0; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+      .mode-group { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; }
+      .mode-group .btn { border: none; border-radius: 0; background: var(--surface); }
+      .mode-group .btn + .btn { border-left: 1px solid var(--line); }
+      .mode-group .btn[aria-pressed="true"] { background: var(--ai); color: #f2f7fc; font-weight: 700; }
+      .mode-group .btn[aria-pressed="true"]:hover { color: #f2f7fc; }
+      .ancestor-bar {
+        display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+        padding: 10px 12px; border-bottom: 1px solid var(--line);
+        background: var(--ai-soft); font-size: 13.5px;
+      }
+      .ancestor-bar .ab-title { font-family: "Noto Serif JP", serif; font-weight: 700; }
+      .ancestor-bar select {
+        max-width: 180px; padding: 5px 8px; border: 1px solid var(--line);
+        border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 13.5px;
+      }
+      .ancestor-bar .ab-note { color: var(--ink-soft); font-size: 12.5px; flex: 1 1 220px; }
+      .node-card.focus-node rect { stroke: var(--ai); stroke-width: 2.6; }
+      /* ---------- Tab header figures (small diagrams) ---------- */
+      .tab-fig {
+        display: flex; gap: 14px; align-items: center;
+        margin-top: 14px; padding: 10px 14px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+      .tab-fig svg { flex: 0 0 auto; width: 188px; height: 86px; display: block; }
+      .tab-fig .tf-title { font-family: "Noto Serif JP", serif; font-weight: 700; font-size: 15.5px; margin: 0; }
+      .tab-fig .tf-cap { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+      .tab-fig .d-box { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 1.3; }
+      .tab-fig .d-box-main { fill: var(--shu-soft); stroke: var(--shu); stroke-width: 1.5; }
+      .tab-fig .d-line { stroke: var(--line-strong); stroke-width: 1.4; fill: none; }
+      .tab-fig .d-txt { font-family: "Noto Sans JP", sans-serif; font-size: 10.5px; fill: var(--ink); text-anchor: middle; }
+      .tab-fig .d-txt-sm { font-family: "Noto Sans JP", sans-serif; font-size: 9px; fill: var(--ink-soft); text-anchor: middle; }
+      @media (max-width: 560px) {
+        .tab-fig { flex-direction: column; align-items: flex-start; gap: 6px; }
+        .tab-fig svg { width: 100%; max-width: 260px; height: auto; }
+      }
       [hidden] { display: none !important; }
     </style>
   </head>
   <body>
     <div class="wrap">
+      <header class="site-header">
+        <h1 class="site-name serif">戸籍を<span class="accent">辿る</span></h1>
+        <p class="site-tagline">戸籍から読み取った家族を家系図に組み立て、子ども側からも先祖を遡るための道具です。請求・取得の管理と、辿り方の手引きも一緒に入っています。</p>
+        <hr class="site-rule" />
+      </header>
       <div class="tabs" role="tablist" aria-label="機能の切り替え">
         <button class="tab-btn" role="tab" id="tab-tree" aria-selected="true" aria-controls="panel-tree" data-tab="tree">
           <span class="t-num">一</span>
@@ -434,10 +505,26 @@
 
       <!-- ================= 家系図 ================= -->
       <div id="panel-tree" role="tabpanel" aria-labelledby="tab-tree">
+        <div class="tab-fig" aria-hidden="true">
+          <svg viewBox="0 0 200 88" role="img" aria-label="子から父・母、祖父母へ遡る家系図の小さな図解">
+            <rect class="d-box" x="18" y="4" width="46" height="18" rx="4"></rect><text class="d-txt" x="41" y="17">祖父</text>
+            <rect class="d-box" x="72" y="4" width="46" height="18" rx="4"></rect><text class="d-txt" x="95" y="17">祖母</text>
+            <rect class="d-box" x="136" y="4" width="46" height="18" rx="4"></rect><text class="d-txt" x="159" y="17">祖父母</text>
+            <path class="d-line" d="M68 22 V32 H95 V40 M122 22 V32 H145 V40"></path>
+            <rect class="d-box" x="48" y="40" width="46" height="18" rx="4"></rect><text class="d-txt" x="71" y="53">父</text>
+            <rect class="d-box" x="102" y="40" width="46" height="18" rx="4"></rect><text class="d-txt" x="125" y="53">母</text>
+            <path class="d-line" d="M71 58 V66 H98 V68 M125 58 V66 H98"></path>
+            <rect class="d-box-main" x="75" y="68" width="46" height="18" rx="4"></rect><text class="d-txt" x="98" y="81">自分・子</text>
+          </svg>
+          <div>
+            <p class="tf-title">下からも、上からもつながる家系図</p>
+            <p class="tf-cap">親の側で子どもを結ぶことも、子の側で父・母を結ぶこともできます。「先祖を遡る」表示では、選んだ人を一番下に置いて先祖だけを上に展開します。</p>
+          </div>
+        </div>
         <div class="howto" aria-label="使い方">
           <span class="h-step"><span class="h-num">1</span>人物を追加する</span>
           <span class="h-arrow" aria-hidden="true">→</span>
-          <span class="h-step"><span class="h-num">2</span>その人の編集で父・母・配偶者を選ぶ</span>
+          <span class="h-step"><span class="h-num">2</span>その人の編集で父・母・配偶者・子どもを選ぶ（子ども側からも結べます）</span>
           <span class="h-arrow" aria-hidden="true">→</span>
           <span class="h-step"><span class="h-num">3</span>家系図に自動でつながる</span>
         </div>
@@ -446,16 +533,30 @@
             <div class="toolbar">
               <button class="btn primary big-add" data-add-person>＋ 人物を追加</button>
               <span class="stats" id="stats">登録 <strong>0</strong> 人</span>
-              <label style="font-size:13px; color:var(--ink-soft); display:inline-flex; align-items:center; gap:6px;">
+              <label id="rootWrap" style="font-size:13px; color:var(--ink-soft); display:inline-flex; align-items:center; gap:6px;">
                 起点
                 <select id="rootSelect" style="max-width:170px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font-size:13.5px;"></select>
               </label>
+              <span class="mode-group" role="group" aria-label="家系図の表示モード">
+                <button type="button" class="btn" id="modeAll" aria-pressed="true">全体表示</button>
+                <button type="button" class="btn" id="modeAncestor" aria-pressed="false">先祖を遡る</button>
+              </span>
               <span class="zoom-group">
                 <button class="btn" id="zoomOut" aria-label="縮小">−</button>
                 <button class="btn" id="zoomFit">全体</button>
                 <button class="btn" id="zoomIn" aria-label="拡大">＋</button>
               </span>
               <button class="btn" id="svgDownload">画像で保存</button>
+            </div>
+            <div class="ancestor-bar" id="ancestorBar" hidden>
+              <span class="ab-title">先祖を遡る</span>
+              <label style="display:inline-flex; align-items:center; gap:6px;">遡る人
+                <select id="focusSelect" aria-label="遡る起点の人物"></select>
+              </label>
+              <button type="button" class="btn small" id="upFatherBtn">↑ 父へ遡る</button>
+              <button type="button" class="btn small" id="upMotherBtn">↑ 母へ遡る</button>
+              <button type="button" class="btn small" id="focusBackBtn" disabled>← 前の人に戻る</button>
+              <span class="ab-note" id="ancestorNote">選んだ人を一番下に置き、父母→祖父母→…と先祖だけを上に展開します。図の人物を押すと、その人が起点になって先祖方向へ展開し直します。</span>
             </div>
             <div class="canvas-scroll">
               <svg id="treeSvg" role="img" aria-label="家系図"></svg>
@@ -470,7 +571,7 @@
 
           <aside class="panel" aria-label="人物の登録と編集">
             <h2 class="serif" id="formTitle">人物を追加する</h2>
-            <p class="hint">まず氏名だけでも追加できます。戸籍謄本・除籍謄本に書かれた内容を写していきましょう。生年月日・没年月日は、元号（明治〜令和）を選んで和暦のまま入力でき、西暦に換算して保存されます。年だけの入力もできます。父・母・配偶者は、先に登録した人の中から選べます。</p>
+            <p class="hint">まず氏名だけでも追加できます。戸籍謄本・除籍謄本に書かれた内容を写していきましょう。生年月日・没年月日は、元号（明治〜令和）を選んで和暦のまま入力でき、西暦に換算して保存されます。年だけの入力もできます。父・母・配偶者・子どもは、先に登録した人の中から選べます。子どもを選ぶと、その子の父／母にこの人が自動で入ります（逆に、子の側で父・母を選ぶと、この人の「子ども」にも自動で現れます）。</p>
             <form id="personForm" autocomplete="off">
               <div class="field-row">
                 <div class="field">
@@ -549,12 +650,22 @@
                 <div class="spouse-tags" id="spouseTags"></div>
               </div>
               <div class="field">
+                <label for="fChild">子どもを追加</label>
+                <div style="display:flex; gap:8px;">
+                  <select id="fChild" style="flex:1;"><option value="">（選んでください）</option></select>
+                  <button type="button" class="btn" id="addChildBtn">追加</button>
+                </div>
+                <div class="spouse-tags" id="childTags"></div>
+                <p class="mini-hint">子どもとして選んだ人の「父」または「母」に、この人が自動で入ります（性別が男なら父、女なら母、不明なら空いている側）。ここで外すと、その子の父／母からも外れます。</p>
+              </div>
+              <div class="field">
                 <label for="fMemo">メモ（出典の戸籍・続柄など）</label>
                 <textarea id="fMemo" placeholder="例：改製原戸籍（昭和）に長男と記載"></textarea>
               </div>
               <div class="form-actions">
                 <button type="submit" class="btn primary" id="submitBtn">追加する</button>
                 <button type="button" class="btn" id="setRootBtn" hidden>この人を起点にする</button>
+                <button type="button" class="btn ai" id="traceBtn" hidden>この人から先祖を遡る</button>
                 <button type="button" class="btn" id="clearBtn">入力を消す</button>
                 <button type="button" class="btn danger" id="deleteBtn" hidden>この人を削除</button>
               </div>
@@ -589,6 +700,23 @@
 
       <!-- ================= 請求・取得管理 ================= -->
       <div id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+        <div class="tab-fig" aria-hidden="true">
+          <svg viewBox="0 0 200 88" role="img" aria-label="未請求から請求済み、取得済みへ進む流れの小さな図解">
+            <rect class="d-box" x="4" y="26" width="54" height="36" rx="5"></rect>
+            <text class="d-txt" x="31" y="42">未請求</text><text class="d-txt-sm" x="31" y="55">取る戸籍を登録</text>
+            <path class="d-line" d="M60 44 H70"></path><path d="M66 39 L72 44 L66 49" style="stroke:var(--line-strong); stroke-width:1.4; fill:none;"></path>
+            <rect class="d-box" x="74" y="26" width="54" height="36" rx="5"></rect>
+            <text class="d-txt" x="101" y="42">請求済み</text><text class="d-txt-sm" x="101" y="55">窓口・郵送・広域</text>
+            <path class="d-line" d="M130 44 H140"></path><path d="M136 39 L142 44 L136 49" style="stroke:var(--line-strong); stroke-width:1.4; fill:none;"></path>
+            <rect class="d-box-main" x="144" y="26" width="54" height="36" rx="5"></rect>
+            <text class="d-txt" x="171" y="42">取得済み</text><text class="d-txt-sm" x="171" y="55">次の一枚へ進む</text>
+            <path d="M162 12 l4 5 l8 -9" style="stroke:var(--shu); stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round;"></path>
+          </svg>
+          <div>
+            <p class="tf-title">取る戸籍を、状態で追う台帳</p>
+            <p class="tf-cap">どの本籍地へ・いつ請求して・もう届いたかを、「未請求 → 請求済み → 取得済み」で管理します。取得が進むほど、遡りの進み具合が見えます。</p>
+          </div>
+        </div>
         <div class="ledger-summary">
           <div class="ledger-progress">
             <span class="lp-num">取得済み <strong id="gotCount">0</strong> 件 ／ 全 <span id="totalCount">0</span> 件</span>
@@ -693,6 +821,22 @@
 
       <!-- ================= ガイド ================= -->
       <div id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <div class="tab-fig" aria-hidden="true">
+          <svg viewBox="0 0 200 88" role="img" aria-label="戸籍の冊子を虫眼鏡で読み解く小さな図解">
+            <rect class="d-box" x="14" y="10" width="62" height="68" rx="4"></rect>
+            <text class="d-txt" x="45" y="28">戸籍</text>
+            <path class="d-line" d="M24 40 H66 M24 52 H66 M24 64 H56"></path>
+            <circle cx="118" cy="42" r="24" style="fill:none; stroke:var(--ai); stroke-width:2.4;"></circle>
+            <path d="M136 60 L160 80" style="stroke:var(--ai); stroke-width:5; stroke-linecap:round;"></path>
+            <text class="d-txt" x="118" y="39">父母の</text>
+            <text class="d-txt" x="118" y="53">本籍</text>
+            <path class="d-line" d="M168 18 H188 M178 10 V28" style="stroke:var(--shu);"></path>
+          </svg>
+          <div>
+            <p class="tf-title">戸籍の読み解き方と、取り寄せ方</p>
+            <p class="tf-cap">戸籍に書かれた父母の本籍・筆頭者が、次の戸籍への手がかりです。遡る手順・請求方法・昔の戸籍を読むコツ・用語をまとめています。</p>
+          </div>
+        </div>
         <div class="guide">
           <section>
             <h2><span class="no">手順</span>先祖を遡る5つのステップ</h2>
@@ -963,7 +1107,7 @@
           <p class="source-note">制度の最新情報は法務省の案内でご確認ください：<a href="https://www.moj.go.jp/MINJI/minji04_00082" target="_blank" rel="noopener">法務省「戸籍法の一部を改正する法律について（令和6年3月1日施行）」</a></p>
         </div>
       </div>
-      <p class="version-note">戸籍を辿る v3.2</p>
+      <p class="version-note">戸籍を辿る v3.3</p>
     </div>
 
     <script>
@@ -984,8 +1128,10 @@
         });
 
         /* ---------- State ---------- */
-        var state = { persons: [], selectedId: null, rootId: null, nextId: 1, records: [], nextRecordId: 1 };
+        var state = { persons: [], selectedId: null, rootId: null, nextId: 1, records: [], nextRecordId: 1, viewMode: "all", focusId: null };
         var draftSpouses = [];
+        var draftChildren = [];
+        var focusHistory = [];
 
         /* ---------- Storage (localStorage) ---------- */
         var STORAGE_KEY = "koseki-tadori-v1";
@@ -993,7 +1139,8 @@
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify({
               persons: state.persons, rootId: state.rootId, nextId: state.nextId,
-              records: state.records, nextRecordId: state.nextRecordId
+              records: state.records, nextRecordId: state.nextRecordId,
+              viewMode: state.viewMode, focusId: state.focusId
             }));
           } catch (e) { /* 保存できない環境ではファイル書き出しを使う */ }
         }
@@ -1035,6 +1182,8 @@
             state.nextId = Number(d.nextId) || state.persons.reduce(function (m, p) { return Math.max(m, p.id); }, 0) + 1;
             state.nextRecordId = Number(d.nextRecordId) || state.records.reduce(function (m, r) { return Math.max(m, r.id); }, 0) + 1;
             state.rootId = d.rootId || null;
+            state.viewMode = d.viewMode === "ancestor" ? "ancestor" : "all";
+            state.focusId = d.focusId || null;
           } catch (e) { /* 壊れた保存データは無視して空から始める */ }
         }
         loadStored();
@@ -1094,6 +1243,72 @@
           var best = pool[0], bestN = -1;
           pool.forEach(function (p) { var n = descendantCount(p); if (n > bestN) { bestN = n; best = p; } });
           return best;
+        }
+
+        /* ---------- 先祖を遡る（子孫側→先祖方向）レイアウト ---------- */
+        /* 起点の人を一番下に置き、父・母、その父母…と上へだけ展開する二分木レイアウト。
+           関係の正は各人物の father / mother 参照で、ここはその読み取り専用。 */
+        function pickFocus() {
+          if (state.focusId && byId(state.focusId)) return byId(state.focusId);
+          if (state.selectedId && byId(state.selectedId)) return byId(state.selectedId);
+          return pickRoot();
+        }
+        function layoutAncestor(person, gen, seen) {
+          var newSeen = Object.assign({}, seen);
+          newSeen[person.id] = true;
+          var f = person.father ? byId(person.father) : null;
+          var m = person.mother ? byId(person.mother) : null;
+          if (f && newSeen[f.id]) f = null;
+          if (m && newSeen[m.id]) m = null;
+          var fNode = f ? layoutAncestor(f, gen + 1, newSeen) : null;
+          var mNode = m ? layoutAncestor(m, gen + 1, newSeen) : null;
+          var parents = [];
+          if (fNode) parents.push(fNode);
+          if (mNode) parents.push(mNode);
+          var parentsW = parents.reduce(function (s, n) { return s + n.width; }, 0) + H_GAP * Math.max(0, parents.length - 1);
+          return { person: person, gen: gen, fatherNode: fNode, motherNode: mNode, parents: parents, width: Math.max(NW, parentsW), x: 0, y: 0 };
+        }
+        function placeAncestor(node, left, maxGen) {
+          node.x = left + node.width / 2;
+          node.y = (maxGen - node.gen) * (NH + V_GAP);
+          var parentsW = node.parents.reduce(function (s, n) { return s + n.width; }, 0) + H_GAP * Math.max(0, node.parents.length - 1);
+          var cx = left + (node.width - parentsW) / 2;
+          node.parents.forEach(function (p) { placeAncestor(p, cx, maxGen); cx += p.width + H_GAP; });
+        }
+        function renderAncestorNode(node, out) {
+          out.push(nodeSVG(node.person, node.x, node.y, false));
+          if (node.parents.length) {
+            var busY = node.y - V_GAP / 2;
+            out.push('<path class="connector" d="M' + node.x + " " + node.y + " V" + busY + '"></path>');
+            if (node.parents.length > 1) {
+              out.push('<path class="connector" d="M' + node.parents[0].x + " " + busY + " H" + node.parents[node.parents.length - 1].x + '"></path>');
+            }
+            node.parents.forEach(function (p) {
+              out.push('<path class="connector" d="M' + p.x + " " + busY + " V" + (p.y + NH) + '"></path>');
+            });
+            /* 両親が隣り合う場合は夫婦の破線も引く */
+            if (node.fatherNode && node.motherNode && Math.abs(node.motherNode.x - node.fatherNode.x) <= NW + H_GAP + 4) {
+              var fy = node.fatherNode.y;
+              out.push('<line class="couple-line" x1="' + (node.fatherNode.x + NW / 2) + '" y1="' + (fy + 20) + '" x2="' + (node.motherNode.x - NW / 2) + '" y2="' + (fy + 20) + '"></line>');
+            }
+          }
+          node.parents.forEach(function (p) { renderAncestorNode(p, out); });
+        }
+        function setFocus(id, pushHistory) {
+          var p = byId(id);
+          if (!p) return;
+          if (pushHistory && state.focusId && state.focusId !== id) focusHistory.push(state.focusId);
+          state.focusId = id;
+          document.getElementById("focusBackBtn").disabled = !focusHistory.length;
+        }
+        function setViewMode(mode) {
+          state.viewMode = mode === "ancestor" ? "ancestor" : "all";
+          if (state.viewMode === "ancestor" && !pickFocus()) state.viewMode = "all";
+          if (state.viewMode === "ancestor") {
+            var f = pickFocus();
+            if (f) state.focusId = f.id;
+          }
+          render();
         }
 
         var svg = document.getElementById("treeSvg");
@@ -1189,8 +1404,9 @@
           var x = cx - NW / 2;
           var dot = p.sex === "m" ? "var(--male)" : p.sex === "f" ? "var(--female)" : "#999";
           var sel = state.selectedId === p.id ? " selected" : "";
+          var foc = (state.viewMode === "ancestor" && state.focusId === p.id) ? " focus-node" : "";
           var fullYears = yearsLabelFull(p);
-          var html = '<g class="node-card' + sel + '" data-id="' + p.id + '" transform="translate(' + x + "," + y + ')">' +
+          var html = '<g class="node-card' + sel + foc + '" data-id="' + p.id + '" transform="translate(' + x + "," + y + ')">' +
             "<title>" + esc(p.name + (fullYears ? "　" + fullYears : "")) + "</title>" +
             '<rect width="' + NW + '" height="' + NH + '" rx="9"></rect>' +
             '<circle cx="14" cy="18" r="4.5" fill="' + dot + '"></circle>' +
@@ -1219,6 +1435,34 @@
           node.children.forEach(function (c) { renderNode(c, out); });
         }
 
+        function renderFocusControls() {
+          var isAnc = state.viewMode === "ancestor";
+          document.getElementById("modeAll").setAttribute("aria-pressed", isAnc ? "false" : "true");
+          document.getElementById("modeAncestor").setAttribute("aria-pressed", isAnc ? "true" : "false");
+          document.getElementById("ancestorBar").hidden = !isAnc;
+          document.getElementById("rootWrap").style.display = isAnc ? "none" : "";
+          var focus = pickFocus();
+          var sel = document.getElementById("focusSelect");
+          sel.innerHTML = state.persons.map(function (p) {
+            return '<option value="' + p.id + '"' + (focus && p.id === focus.id ? " selected" : "") + ">" + esc(p.name) + "</option>";
+          }).join("");
+          var fBtn = document.getElementById("upFatherBtn");
+          var mBtn = document.getElementById("upMotherBtn");
+          var backBtn = document.getElementById("focusBackBtn");
+          backBtn.disabled = !focusHistory.length;
+          if (focus) {
+            var fa = focus.father ? byId(focus.father) : null;
+            var mo = focus.mother ? byId(focus.mother) : null;
+            fBtn.disabled = !fa; fBtn.textContent = fa ? "↑ 父（" + fa.name + "）へ遡る" : "↑ 父へ遡る（未登録）";
+            mBtn.disabled = !mo; mBtn.textContent = mo ? "↑ 母（" + mo.name + "）へ遡る" : "↑ 母へ遡る（未登録）";
+            var note = document.getElementById("ancestorNote");
+            if (!fa && !mo) {
+              note.textContent = "「" + focus.name + "」の父・母はまだ登録されていません。右の編集で父・母を選ぶか、親の側の編集で「子ども」にこの人を追加すると、ここから上に遡れるようになります。";
+            } else {
+              note.textContent = "「" + focus.name + "」を一番下に置き、先祖だけを上に展開しています。図の人物を押すと、その人が起点になって先祖方向へ展開し直します。";
+            }
+          }
+        }
         function render() {
           save();
           renderChips();
@@ -1231,23 +1475,41 @@
             empty.hidden = false;
             stats.innerHTML = "登録 <strong>0</strong> 人";
             contentBox = null;
+            renderFocusControls();
             return;
           }
           empty.hidden = true;
-          var root = pickRoot();
-          var tree = layoutNode(root, 0, {});
-          place(tree, 40);
-          var maxDepth = 0, count = 0;
-          (function walk(n) { maxDepth = Math.max(maxDepth, n.depth); count += n.spouse ? 2 : 1; n.children.forEach(walk); })(tree);
+          renderFocusControls();
           var out = [];
-          renderNode(tree, out);
-          svg.innerHTML = out.join("");
-          contentBox = { w: tree.width + 80, h: (maxDepth + 1) * NH + maxDepth * V_GAP + 60 };
-          stats.innerHTML = "登録 <strong>" + state.persons.length + "</strong> 人 ／ 表示中 " + count + " 人・" + (maxDepth + 1) + " 世代";
+          if (state.viewMode === "ancestor") {
+            var focus = pickFocus();
+            if (!focus) { state.viewMode = "all"; render(); return; }
+            state.focusId = focus.id;
+            var aTree = layoutAncestor(focus, 0, {});
+            var maxGen = 0, aCount = 0;
+            (function walkA(n) { maxGen = Math.max(maxGen, n.gen); aCount += 1; n.parents.forEach(walkA); })(aTree);
+            placeAncestor(aTree, 40, maxGen);
+            renderAncestorNode(aTree, out);
+            svg.innerHTML = out.join("");
+            contentBox = { w: aTree.width + 80, h: (maxGen + 1) * NH + maxGen * V_GAP + 60 };
+            stats.innerHTML = "登録 <strong>" + state.persons.length + "</strong> 人 ／ 先祖表示 " + aCount + " 人・" + (maxGen + 1) + " 世代（起点：<strong>" + esc(focus.name) + "</strong>）";
+          } else {
+            var root = pickRoot();
+            var tree = layoutNode(root, 0, {});
+            place(tree, 40);
+            var maxDepth = 0, count = 0;
+            (function walk(n) { maxDepth = Math.max(maxDepth, n.depth); count += n.spouse ? 2 : 1; n.children.forEach(walk); })(tree);
+            renderNode(tree, out);
+            svg.innerHTML = out.join("");
+            contentBox = { w: tree.width + 80, h: (maxDepth + 1) * NH + maxDepth * V_GAP + 60 };
+            stats.innerHTML = "登録 <strong>" + state.persons.length + "</strong> 人 ／ 表示中 " + count + " 人・" + (maxDepth + 1) + " 世代";
+          }
           svg.querySelectorAll(".node-card").forEach(function (g) {
             g.addEventListener("click", function (ev) {
               ev.stopPropagation();
-              selectPerson(Number(g.getAttribute("data-id")), false);
+              var id = Number(g.getAttribute("data-id"));
+              if (state.viewMode === "ancestor" && id !== state.focusId) setFocus(id, true);
+              selectPerson(id, false);
             });
           });
           fitView(true);
@@ -1307,9 +1569,11 @@
           sex: document.getElementById("fSex"), honseki: document.getElementById("fHonseki"),
           father: document.getElementById("fFather"), mother: document.getElementById("fMother"),
           spouse: document.getElementById("fSpouse"), memo: document.getElementById("fMemo"),
+          child: document.getElementById("fChild"),
           msg: document.getElementById("formMsg"), title: document.getElementById("formTitle"),
           submit: document.getElementById("submitBtn"), del: document.getElementById("deleteBtn"),
-          setRoot: document.getElementById("setRootBtn"), tags: document.getElementById("spouseTags")
+          setRoot: document.getElementById("setRootBtn"), tags: document.getElementById("spouseTags"),
+          childTags: document.getElementById("childTags"), trace: document.getElementById("traceBtn")
         };
 
         /* ---------- 和暦・西暦 日付エディタ（生年月日／没年月日） ---------- */
@@ -1414,11 +1678,12 @@
         }
         function fillParentSelects() {
           var ex = state.selectedId;
-          var fVal = els.father.value, mVal = els.mother.value, sVal = els.spouse.value;
+          var fVal = els.father.value, mVal = els.mother.value, sVal = els.spouse.value, cVal = els.child.value;
           els.father.innerHTML = '<option value="">（未設定）</option>' + personOptions(ex);
           els.mother.innerHTML = '<option value="">（未設定）</option>' + personOptions(ex);
           els.spouse.innerHTML = '<option value="">（選んでください）</option>' + personOptions(ex);
-          els.father.value = fVal; els.mother.value = mVal; els.spouse.value = sVal;
+          els.child.innerHTML = '<option value="">（選んでください）</option>' + personOptions(ex);
+          els.father.value = fVal; els.mother.value = mVal; els.spouse.value = sVal; els.child.value = cVal;
         }
         function renderSpouseTags() {
           els.tags.innerHTML = draftSpouses.map(function (id) {
@@ -1439,10 +1704,42 @@
           if (v && draftSpouses.indexOf(v) === -1) { draftSpouses.push(v); renderSpouseTags(); }
           els.spouse.value = "";
         });
+        /* 子ども欄は father / mother 参照の裏返し。保存時に子の父／母へ同期する */
+        function renderChildTags() {
+          els.childTags.innerHTML = draftChildren.map(function (id) {
+            var p = byId(id);
+            if (!p) return "";
+            return '<span class="child-tag">' + esc(p.name) + '<button type="button" data-remove-child="' + id + '" aria-label="子どもから外す">×</button></span>';
+          }).join("");
+          if (!draftChildren.length) {
+            els.childTags.innerHTML = '<span style="font-size:12.5px; color:var(--ink-soft);">まだ結ばれていません（子の側で父・母を選んでも、ここに自動で現れます）</span>';
+          }
+          els.childTags.querySelectorAll("[data-remove-child]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var id = Number(b.getAttribute("data-remove-child"));
+              draftChildren = draftChildren.filter(function (x) { return x !== id; });
+              renderChildTags();
+            });
+          });
+        }
+        document.getElementById("addChildBtn").addEventListener("click", function () {
+          var v = Number(els.child.value);
+          if (v && v !== state.selectedId && draftChildren.indexOf(v) === -1) {
+            /* 自分の父・母を子どもにすると循環するので防ぐ */
+            var me = state.selectedId ? byId(state.selectedId) : null;
+            if (me && (me.father === v || me.mother === v)) {
+              els.msg.textContent = "父・母に登録されている人は、子どもには選べません。";
+            } else {
+              draftChildren.push(v); renderChildTags();
+            }
+          }
+          els.child.value = "";
+        });
 
         function clearForm() {
           state.selectedId = null;
           draftSpouses = [];
+          draftChildren = [];
           form.reset();
           setDateEditor(birthEd, "");
           setDateEditor(deathEd, "");
@@ -1450,8 +1747,10 @@
           els.submit.textContent = "追加する";
           els.del.hidden = true;
           els.setRoot.hidden = true;
+          els.trace.hidden = true;
           els.msg.textContent = "";
           renderSpouseTags();
+          renderChildTags();
           render();
         }
         function selectPerson(id, scroll) {
@@ -1459,6 +1758,7 @@
           if (!p) return;
           state.selectedId = id;
           draftSpouses = p.spouses.slice();
+          draftChildren = childrenOf(p).map(function (c) { return c.id; });
           els.name.value = p.name; els.kana.value = p.kana || "";
           els.sex.value = p.sex || ""; els.honseki.value = p.honseki || "";
           setDateEditor(birthEd, p.birth || "");
@@ -1470,8 +1770,10 @@
           els.submit.textContent = "更新する";
           els.del.hidden = false;
           els.setRoot.hidden = false;
+          els.trace.hidden = false;
           els.msg.textContent = "";
           renderSpouseTags();
+          renderChildTags();
           render();
         }
         document.getElementById("clearBtn").addEventListener("click", clearForm);
@@ -1487,6 +1789,38 @@
         });
         els.setRoot.addEventListener("click", function () {
           if (state.selectedId) { state.rootId = state.selectedId; render(); els.msg.textContent = "この人を家系図の起点にしました。"; }
+        });
+        els.trace.addEventListener("click", function () {
+          if (!state.selectedId) return;
+          focusHistory = [];
+          state.focusId = state.selectedId;
+          setViewMode("ancestor");
+          els.msg.textContent = "「" + (byId(state.selectedId) || {}).name + "」から先祖を遡る表示にしました。";
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          svg.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+        });
+        /* ---------- 表示モード／先祖ナビの配線 ---------- */
+        document.getElementById("modeAll").addEventListener("click", function () { setViewMode("all"); });
+        document.getElementById("modeAncestor").addEventListener("click", function () {
+          if (!state.focusId && state.selectedId) state.focusId = state.selectedId;
+          setViewMode("ancestor");
+        });
+        document.getElementById("focusSelect").addEventListener("change", function (e) {
+          setFocus(Number(e.target.value), true);
+          selectPerson(Number(e.target.value), false);
+        });
+        document.getElementById("upFatherBtn").addEventListener("click", function () {
+          var f = pickFocus();
+          if (f && f.father && byId(f.father)) { setFocus(f.father, true); selectPerson(f.father, false); }
+        });
+        document.getElementById("upMotherBtn").addEventListener("click", function () {
+          var f = pickFocus();
+          if (f && f.mother && byId(f.mother)) { setFocus(f.mother, true); selectPerson(f.mother, false); }
+        });
+        document.getElementById("focusBackBtn").addEventListener("click", function () {
+          var prev = focusHistory.pop();
+          if (prev && byId(prev)) { state.focusId = prev; selectPerson(prev, false); }
+          document.getElementById("focusBackBtn").disabled = !focusHistory.length;
         });
 
         form.addEventListener("submit", function (e) {
@@ -1506,14 +1840,43 @@
             father: father, mother: mother, memo: els.memo.value.trim()
           };
           var target;
+          var oldChildIds = [];
           if (state.selectedId && byId(state.selectedId)) {
             target = byId(state.selectedId);
+            oldChildIds = childrenOf(target).map(function (c) { return c.id; });
             Object.assign(target, data);
           } else {
             target = Object.assign({ id: state.nextId++, spouses: [] }, data);
             state.persons.push(target);
             if (!state.rootId) state.rootId = target.id;
           }
+          /* 子どもは双方向に同期：正は子の father / mother 参照。
+             外した子からはこの人を外し、加えた子には性別で父／母へ入れる（不明なら空いている側） */
+          var childErrors = [];
+          oldChildIds.forEach(function (cid) {
+            if (draftChildren.indexOf(cid) === -1) {
+              var ch = byId(cid);
+              if (ch) {
+                if (ch.father === target.id) ch.father = null;
+                if (ch.mother === target.id) ch.mother = null;
+              }
+            }
+          });
+          draftChildren.forEach(function (cid) {
+            var ch = byId(cid);
+            if (!ch || ch.id === target.id) return;
+            if (ch.father === target.id || ch.mother === target.id) {
+              /* 性別がはっきりしていて逆の枠に入っていたら、正しい枠へ移す */
+              if (target.sex === "m" && ch.mother === target.id) { ch.mother = null; ch.father = target.id; }
+              else if (target.sex === "f" && ch.father === target.id) { ch.father = null; ch.mother = target.id; }
+              return;
+            }
+            if (target.sex === "m") ch.father = target.id;
+            else if (target.sex === "f") ch.mother = target.id;
+            else if (!ch.father) ch.father = target.id;
+            else if (!ch.mother) ch.mother = target.id;
+            else childErrors.push(ch.name);
+          });
           /* 配偶者は双方向に結ぶ */
           var oldSpouses = target.spouses.slice();
           oldSpouses.forEach(function (sid) {
@@ -1527,11 +1890,10 @@
             if (sp && sp.spouses.indexOf(target.id) === -1) sp.spouses.push(target.id);
           });
           target.spouses = draftSpouses.slice();
-          els.msg.textContent = state.selectedId ? "更新しました。" : "登録しました。続けて家族を追加できます。";
           var keepId = target.id;
           render();
           selectPerson(keepId, false);
-          els.msg.textContent = "「" + target.name + "」を保存しました。";
+          els.msg.textContent = "「" + target.name + "」を保存しました。" + (childErrors.length ? " ただし「" + childErrors.join("」「") + "」は父・母がどちらも登録済みのため、子どもとして結べませんでした（この人の性別を登録すると父／母の枠に入れられます）。" : "");
         });
 
         els.del.addEventListener("click", function () {
@@ -1544,6 +1906,8 @@
           });
           state.persons = state.persons.filter(function (x) { return x.id !== p.id; });
           if (state.rootId === p.id) state.rootId = null;
+          if (state.focusId === p.id) state.focusId = null;
+          focusHistory = focusHistory.filter(function (x) { return x !== p.id; });
           clearForm();
         });
 
@@ -1604,6 +1968,7 @@
                 state.nextRecordId = state.records.reduce(function (m, r) { return Math.max(m, r.id); }, 0) + 1;
               }
               state.rootId = null;
+              state.focusId = null; state.viewMode = "all"; focusHistory = [];
               clearForm();
               clearRecordForm();
               renderRecords();
@@ -1627,6 +1992,7 @@
           wipeArmed = false;
           btn.textContent = "全て消す";
           state.persons = []; state.rootId = null; state.nextId = 1;
+          state.focusId = null; state.viewMode = "all"; focusHistory = [];
           state.records = []; state.nextRecordId = 1;
           clearForm();
           clearRecordForm();
@@ -1808,6 +2174,7 @@
           b.addEventListener("click", function () { recordFilter = b.getAttribute("data-filter"); renderRecords(); });
         });
 
+        renderChildTags();
         renderRecords();
         render();
       })();

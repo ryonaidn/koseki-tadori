@@ -101,6 +101,26 @@
       }
       .privacy-note svg { flex: 0 0 auto; margin-top: 3px; }
 
+      /* ---------- How to / add person ---------- */
+      .howto {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+        margin-top: 16px; padding: 12px 16px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow); font-size: 14px;
+      }
+      .howto .h-step { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
+      .howto .h-num {
+        font-family: "Noto Serif JP", serif; font-weight: 900; font-size: 15px;
+        width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto;
+        border: 2px solid var(--shu); color: var(--shu);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .howto .h-arrow { color: var(--line-strong); font-weight: 700; }
+      .btn.big-add { padding: 10px 18px; font-size: 15.5px; border-radius: 10px; }
+      .add-person-row { margin-bottom: 10px; }
+      .add-person-row .btn { width: 100%; justify-content: center; }
+      .version-note { margin: 28px 0 0; text-align: right; font-size: 12px; color: var(--ink-soft); }
+
       /* ---------- Tree layout ---------- */
       .tree-layout {
         display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px;
@@ -404,9 +424,17 @@
 
       <!-- ================= 家系図 ================= -->
       <div id="panel-tree" role="tabpanel" aria-labelledby="tab-tree">
+        <div class="howto" aria-label="使い方">
+          <span class="h-step"><span class="h-num">1</span>人物を追加する</span>
+          <span class="h-arrow" aria-hidden="true">→</span>
+          <span class="h-step"><span class="h-num">2</span>その人の編集で父・母・配偶者を選ぶ</span>
+          <span class="h-arrow" aria-hidden="true">→</span>
+          <span class="h-step"><span class="h-num">3</span>家系図に自動でつながる</span>
+        </div>
         <div class="tree-layout">
           <div class="canvas-card">
             <div class="toolbar">
+              <button class="btn primary big-add" data-add-person>＋ 人物を追加</button>
               <span class="stats" id="stats">登録 <strong>0</strong> 人</span>
               <label style="font-size:13px; color:var(--ink-soft); display:inline-flex; align-items:center; gap:6px;">
                 起点
@@ -422,16 +450,17 @@
             <div class="canvas-scroll">
               <svg id="treeSvg" role="img" aria-label="家系図"></svg>
               <div class="empty-state" id="emptyState">
-                <div class="big serif">まだ誰も登録されていません</div>
-                <p>右（下）のフォームから、まず自分か、たどり着いた一番古い先祖を1人登録してみてください。父・母・配偶者を結ぶと、系図が自動で組み上がります。</p>
+                <div class="big serif">まだ人物がいません</div>
+                <p>まず最初の人物を追加しましょう。自分か、たどり着いた一番古い先祖の名前を入れるだけで始められます。あとから、その人の編集で父・母・配偶者を選ぶと、家系図に自動でつながります。</p>
+                <button class="btn primary big-add" data-add-person>＋ 人物を追加</button>
                 <button class="btn" id="loadSample">架空のサンプル家系で試す</button>
               </div>
             </div>
           </div>
 
           <aside class="panel" aria-label="人物の登録と編集">
-            <h2 class="serif" id="formTitle">人物を登録する</h2>
-            <p class="hint">戸籍謄本・除籍謄本に書かれた内容を写していきます。生年・没年は西暦だけでも大丈夫です。</p>
+            <h2 class="serif" id="formTitle">人物を追加する</h2>
+            <p class="hint">まず氏名だけでも追加できます。戸籍謄本・除籍謄本に書かれた内容を写していき、生年・没年は西暦だけでも大丈夫です。父・母・配偶者は、先に登録した人の中から選べます。</p>
             <form id="personForm" autocomplete="off">
               <div class="field-row">
                 <div class="field">
@@ -490,7 +519,7 @@
                 <textarea id="fMemo" placeholder="例：改製原戸籍（昭和）に長男と記載"></textarea>
               </div>
               <div class="form-actions">
-                <button type="submit" class="btn primary" id="submitBtn">登録する</button>
+                <button type="submit" class="btn primary" id="submitBtn">追加する</button>
                 <button type="button" class="btn" id="setRootBtn" hidden>この人を起点にする</button>
                 <button type="button" class="btn" id="clearBtn">入力を消す</button>
                 <button type="button" class="btn danger" id="deleteBtn" hidden>この人を削除</button>
@@ -499,6 +528,7 @@
             </form>
 
             <div class="person-list">
+              <div class="add-person-row"><button type="button" class="btn primary big-add" data-add-person>＋ 人物を追加</button></div>
               <h3 class="serif">登録した人</h3>
               <div class="person-chips" id="personChips"></div>
             </div>
@@ -899,6 +929,7 @@
           <p class="source-note">制度の最新情報は法務省の案内でご確認ください：<a href="https://www.moj.go.jp/MINJI/minji04_00082" target="_blank" rel="noopener">法務省「戸籍法の一部を改正する法律について（令和6年3月1日施行）」</a></p>
         </div>
       </div>
+      <p class="version-note">戸籍を辿る v3.1</p>
     </div>
 
     <script>
@@ -1191,8 +1222,8 @@
           state.selectedId = null;
           draftSpouses = [];
           form.reset();
-          els.title.textContent = "人物を登録する";
-          els.submit.textContent = "登録する";
+          els.title.textContent = "人物を追加する";
+          els.submit.textContent = "追加する";
           els.del.hidden = true;
           els.setRoot.hidden = true;
           els.msg.textContent = "";
@@ -1219,6 +1250,16 @@
           render();
         }
         document.getElementById("clearBtn").addEventListener("click", clearForm);
+        /* 「＋ 人物を追加」ボタン：フォームを新規入力の状態にして、フォームへ移動し氏名欄にフォーカス */
+        function startAddPerson() {
+          clearForm();
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          form.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+          setTimeout(function () { els.name.focus({ preventScroll: true }); }, reduce ? 0 : 350);
+        }
+        document.querySelectorAll("[data-add-person]").forEach(function (b) {
+          b.addEventListener("click", startAddPerson);
+        });
         els.setRoot.addEventListener("click", function () {
           if (state.selectedId) { state.rootId = state.selectedId; render(); els.msg.textContent = "この人を家系図の起点にしました。"; }
         });

@@ -181,7 +181,7 @@
       .node-card.selected rect { stroke: var(--shu); stroke-width: 2.4; }
       .node-card text { fill: var(--ink); pointer-events: none; }
       .node-name { font-family: "Noto Serif JP", serif; font-weight: 700; font-size: 14.5px; }
-      .node-years { font-size: 10.5px; fill: var(--ink-soft) !important; }
+      .node-years { font-size: 10px; fill: var(--ink-soft) !important; }
       .connector { stroke: var(--line-strong); stroke-width: 1.4; fill: none; }
       .couple-line { stroke: var(--shu); stroke-width: 1.6; stroke-dasharray: 4 3; }
 
@@ -398,6 +398,16 @@
         background: var(--surface-2); color: var(--ink);
         border: 1px solid var(--line); border-radius: 8px;
       }
+      /* ---------- Wareki date editors ---------- */
+      .date-note { font-weight: 400; font-size: 11.5px; }
+      .date-inputs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+      .date-inputs select { width: 88px; flex: 0 0 auto; }
+      .date-inputs input[type="text"].d-year { width: 62px; flex: 0 0 auto; text-align: center; padding: 7px 4px; }
+      .date-inputs input[type="text"].d-md { width: 46px; flex: 0 0 auto; text-align: center; padding: 7px 4px; }
+      .d-unit { font-size: 13px; color: var(--ink-soft); }
+      .date-preview { margin: 4px 0 0; font-size: 12.5px; font-weight: 500; color: var(--ai); min-height: 1.35em; }
+      .date-preview.warn { color: var(--shu); }
+      .chip .chip-years { font-size: 11px; opacity: .72; margin-left: 3px; }
       [hidden] { display: none !important; }
     </style>
   </head>
@@ -460,7 +470,7 @@
 
           <aside class="panel" aria-label="人物の登録と編集">
             <h2 class="serif" id="formTitle">人物を追加する</h2>
-            <p class="hint">まず氏名だけでも追加できます。戸籍謄本・除籍謄本に書かれた内容を写していき、生年・没年は西暦だけでも大丈夫です。父・母・配偶者は、先に登録した人の中から選べます。</p>
+            <p class="hint">まず氏名だけでも追加できます。戸籍謄本・除籍謄本に書かれた内容を写していきましょう。生年月日・没年月日は、元号（明治〜令和）を選んで和暦のまま入力でき、西暦に換算して保存されます。年だけの入力もできます。父・母・配偶者は、先に登録した人の中から選べます。</p>
             <form id="personForm" autocomplete="off">
               <div class="field-row">
                 <div class="field">
@@ -486,15 +496,39 @@
                   <input type="text" id="fHonseki" placeholder="○○県○○市○○町1番地" />
                 </div>
               </div>
-              <div class="field-row">
-                <div class="field">
-                  <label for="fBirth">生年（西暦）</label>
-                  <input type="text" id="fBirth" inputmode="numeric" placeholder="1950" />
+              <div class="field date-editor">
+                <label for="fBirthEra">生年月日 <span class="date-note">年だけでも可・月日は空欄でOK</span></label>
+                <div class="date-inputs">
+                  <select id="fBirthEra" aria-label="生年月日の元号・西暦の切り替え">
+                    <option value="">西暦</option>
+                    <option value="明治">明治</option>
+                    <option value="大正">大正</option>
+                    <option value="昭和">昭和</option>
+                    <option value="平成">平成</option>
+                    <option value="令和">令和</option>
+                  </select>
+                  <input type="text" class="d-year" id="fBirthYear" inputmode="numeric" placeholder="15" aria-label="生年月日の年" /><span class="d-unit">年</span>
+                  <input type="text" class="d-md" id="fBirthMonth" inputmode="numeric" aria-label="生年月日の月" /><span class="d-unit">月</span>
+                  <input type="text" class="d-md" id="fBirthDay" inputmode="numeric" aria-label="生年月日の日" /><span class="d-unit">日</span>
                 </div>
-                <div class="field">
-                  <label for="fDeath">没年（西暦）</label>
-                  <input type="text" id="fDeath" inputmode="numeric" placeholder="2020" />
+                <p class="date-preview" id="fBirthPreview" aria-live="polite"></p>
+              </div>
+              <div class="field date-editor">
+                <label for="fDeathEra">没年月日 <span class="date-note">年だけでも可・月日は空欄でOK</span></label>
+                <div class="date-inputs">
+                  <select id="fDeathEra" aria-label="没年月日の元号・西暦の切り替え">
+                    <option value="">西暦</option>
+                    <option value="明治">明治</option>
+                    <option value="大正">大正</option>
+                    <option value="昭和">昭和</option>
+                    <option value="平成">平成</option>
+                    <option value="令和">令和</option>
+                  </select>
+                  <input type="text" class="d-year" id="fDeathYear" inputmode="numeric" placeholder="7" aria-label="没年月日の年" /><span class="d-unit">年</span>
+                  <input type="text" class="d-md" id="fDeathMonth" inputmode="numeric" aria-label="没年月日の月" /><span class="d-unit">月</span>
+                  <input type="text" class="d-md" id="fDeathDay" inputmode="numeric" aria-label="没年月日の日" /><span class="d-unit">日</span>
                 </div>
+                <p class="date-preview" id="fDeathPreview" aria-live="polite"></p>
               </div>
               <div class="field-row">
                 <div class="field">
@@ -889,7 +923,7 @@
               </div>
               <div class="tip">
                 <h3>年号と干支の換算</h3>
-                <p>生没年月日は和暦（明治・大正・昭和）で書かれ、古いものでは干支が添えられることも。西暦への換算は、明治＋1867、大正＋1911、昭和＋1925が目安です。</p>
+                <p>生没年月日は和暦（明治・大正・昭和）で書かれ、古いものでは干支が添えられることも。西暦への換算は、明治＋1867、大正＋1911、昭和＋1925、平成＋1988、令和＋2018が目安です。このアプリの人物登録でも、元号を選んで和暦のまま入力でき、西暦に換算して保存されます（昭和64年と平成元年のような改元の境目は、年月日から判定します）。</p>
                 <div class="example">例：明治30年 ＝ 30＋1867 ＝ <span>1897年</span></div>
               </div>
               <div class="tip">
@@ -929,7 +963,7 @@
           <p class="source-note">制度の最新情報は法務省の案内でご確認ください：<a href="https://www.moj.go.jp/MINJI/minji04_00082" target="_blank" rel="noopener">法務省「戸籍法の一部を改正する法律について（令和6年3月1日施行）」</a></p>
         </div>
       </div>
-      <p class="version-note">戸籍を辿る v3.1</p>
+      <p class="version-note">戸籍を辿る v3.2</p>
     </div>
 
     <script>
@@ -963,10 +997,21 @@
             }));
           } catch (e) { /* 保存できない環境ではファイル書き出しを使う */ }
         }
+        function normalizeDateStr(s) {
+          if (s == null) return "";
+          s = String(s).trim().replace(/\//g, "-");
+          var m = s.match(/^(\d{1,4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+          if (!m) return s;
+          function pad(n) { return ("0" + n).slice(-2); }
+          var out = String(parseInt(m[1], 10));
+          if (m[2]) out += "-" + pad(parseInt(m[2], 10));
+          if (m[3]) out += "-" + pad(parseInt(m[3], 10));
+          return out;
+        }
         function normalizePerson(p, i) {
           return {
             id: Number(p.id) || i + 1, name: String(p.name || ""), kana: p.kana || "", sex: p.sex || "",
-            honseki: p.honseki || "", birth: p.birth || "", death: p.death || "",
+            honseki: p.honseki || "", birth: normalizeDateStr(p.birth), death: normalizeDateStr(p.death),
             father: p.father || null, mother: p.mother || null,
             spouses: Array.isArray(p.spouses) ? p.spouses : [], memo: p.memo || ""
           };
@@ -1008,7 +1053,7 @@
         }
 
         /* ---------- Tree layout ---------- */
-        var NW = 150, NH = 56, PAIR_GAP = 16, H_GAP = 30, V_GAP = 92;
+        var NW = 168, NH = 56, PAIR_GAP = 16, H_GAP = 30, V_GAP = 92;
 
         function layoutNode(person, depth, path) {
           var spouse = null;
@@ -1055,16 +1100,98 @@
         var view = { x: 0, y: 0, w: 800, h: 560 };
         var contentBox = null;
 
+        /* ---------- 和暦（元号）変換 ---------- */
+        /* 改元の境目は年月日で判定する。明治の開始前は和暦なし（西暦のみ表示）。 */
+        var ERAS = [
+          { name: "明治", short: "明", startYear: 1868, start: [1868, 1, 25], end: [1912, 7, 29] },
+          { name: "大正", short: "大", startYear: 1912, start: [1912, 7, 30], end: [1926, 12, 24] },
+          { name: "昭和", short: "昭", startYear: 1926, start: [1926, 12, 25], end: [1989, 1, 7] },
+          { name: "平成", short: "平", startYear: 1989, start: [1989, 1, 8], end: [2019, 4, 30] },
+          { name: "令和", short: "令", startYear: 2019, start: [2019, 5, 1], end: null }
+        ];
+        function eraByName(name) {
+          for (var i = 0; i < ERAS.length; i++) if (ERAS[i].name === name) return ERAS[i];
+          return null;
+        }
+        function cmpYMD(y, m, d, arr) {
+          var a = y * 10000 + m * 100 + d, b = arr[0] * 10000 + arr[1] * 100 + arr[2];
+          return a < b ? -1 : a > b ? 1 : 0;
+        }
+        /* 保存形式 "YYYY" / "YYYY-MM" / "YYYY-MM-DD"（西暦）を分解する */
+        function parseStoredDate(s) {
+          if (!s) return null;
+          var m = String(s).trim().match(/^(\d{1,4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/);
+          if (!m) return null;
+          return { y: parseInt(m[1], 10), m: m[2] ? parseInt(m[2], 10) : null, d: m[3] ? parseInt(m[3], 10) : null };
+        }
+        function formatStored(y, m, d) {
+          function pad(n) { return ("0" + n).slice(-2); }
+          var out = String(y);
+          if (m != null) out += "-" + pad(m);
+          if (d != null) out += "-" + pad(d);
+          return out;
+        }
+        /* 年月日から元号を1つ決める。月のみ・年だけのときは月半ば／7月1日で代表させる */
+        function warekiSingle(y, m, d) {
+          var em = (m == null ? 7 : m);
+          var ed = (d == null ? (m == null ? 1 : 15) : d);
+          for (var i = 0; i < ERAS.length; i++) {
+            var e = ERAS[i];
+            if (cmpYMD(y, em, ed, e.start) < 0) continue;
+            if (e.end && cmpYMD(y, em, ed, e.end) > 0) continue;
+            return { name: e.name, short: e.short, year: y - e.startYear + 1 };
+          }
+          return null;
+        }
+        function eraYearLabel(eraName, eraYear) {
+          return eraName + (eraYear === 1 ? "元年" : eraYear + "年");
+        }
+        /* 併記表示：例「昭和15年5月3日（1940年5月3日）」。年だけの改元年は両元号を並べる */
+        function formatDateDisplay(s) {
+          var p = parseStoredDate(s);
+          if (!p) return s || "";
+          var greg = p.y + "年" + (p.m ? p.m + "月" : "") + (p.d ? p.d + "日" : "");
+          if (p.y < 1868) return greg;
+          if (p.m == null) {
+            var names = [];
+            ERAS.forEach(function (e) {
+              var endY = e.end ? e.end[0] : 9999;
+              if (e.startYear <= p.y && p.y <= endY) names.push(eraYearLabel(e.name, p.y - e.startYear + 1));
+            });
+            if (!names.length) return greg;
+            return names.join("／") + "（" + greg + "）";
+          }
+          var w = warekiSingle(p.y, p.m, p.d);
+          if (!w) return greg;
+          return eraYearLabel(w.name, w.year) + p.m + "月" + (p.d ? p.d + "日" : "") + "（" + greg + "）";
+        }
+        /* 家系図ノード用の短縮併記：例「昭15(1940)」 */
+        function formatDateCompact(s) {
+          var p = parseStoredDate(s);
+          if (!p) return s || "";
+          if (p.y < 1868) return String(p.y);
+          var w = warekiSingle(p.y, p.m, p.d);
+          if (!w) return String(p.y);
+          return w.short + (w.year === 1 ? "元" : w.year) + "(" + p.y + ")";
+        }
+
         function yearsLabel(p) {
           var b = p.birth || "", d = p.death || "";
           if (!b && !d) return "";
-          return (b || "?") + " – " + (d || "");
+          return (b ? formatDateCompact(b) : "?") + " – " + (d ? formatDateCompact(d) : "");
+        }
+        function yearsLabelFull(p) {
+          var b = p.birth || "", d = p.death || "";
+          if (!b && !d) return "";
+          return (b ? formatDateDisplay(b) : "?") + " – " + (d ? formatDateDisplay(d) : "");
         }
         function nodeSVG(p, cx, y, isSpouse) {
           var x = cx - NW / 2;
           var dot = p.sex === "m" ? "var(--male)" : p.sex === "f" ? "var(--female)" : "#999";
           var sel = state.selectedId === p.id ? " selected" : "";
+          var fullYears = yearsLabelFull(p);
           var html = '<g class="node-card' + sel + '" data-id="' + p.id + '" transform="translate(' + x + "," + y + ')">' +
+            "<title>" + esc(p.name + (fullYears ? "　" + fullYears : "")) + "</title>" +
             '<rect width="' + NW + '" height="' + NH + '" rx="9"></rect>' +
             '<circle cx="14" cy="18" r="4.5" fill="' + dot + '"></circle>' +
             '<text class="node-name" x="26" y="24">' + esc(p.name) + "</text>" +
@@ -1178,13 +1305,108 @@
         var els = {
           name: document.getElementById("fName"), kana: document.getElementById("fKana"),
           sex: document.getElementById("fSex"), honseki: document.getElementById("fHonseki"),
-          birth: document.getElementById("fBirth"), death: document.getElementById("fDeath"),
           father: document.getElementById("fFather"), mother: document.getElementById("fMother"),
           spouse: document.getElementById("fSpouse"), memo: document.getElementById("fMemo"),
           msg: document.getElementById("formMsg"), title: document.getElementById("formTitle"),
           submit: document.getElementById("submitBtn"), del: document.getElementById("deleteBtn"),
           setRoot: document.getElementById("setRootBtn"), tags: document.getElementById("spouseTags")
         };
+
+        /* ---------- 和暦・西暦 日付エディタ（生年月日／没年月日） ---------- */
+        function makeDateEditor(prefix) {
+          return {
+            era: document.getElementById(prefix + "Era"),
+            year: document.getElementById(prefix + "Year"),
+            month: document.getElementById(prefix + "Month"),
+            day: document.getElementById(prefix + "Day"),
+            preview: document.getElementById(prefix + "Preview")
+          };
+        }
+        var birthEd = makeDateEditor("fBirth");
+        var deathEd = makeDateEditor("fDeath");
+        function daysIn(y, m) {
+          return [31, (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+        }
+        /* エディタの入力を西暦の保存形式に変換する。和暦は元号の開始年から換算 */
+        function readEditor(ed) {
+          var yRaw = ed.year.value.trim();
+          if (!yRaw) return { str: "", error: "" };
+          if (!/^\d+$/.test(yRaw)) return { str: "", error: "年は数字で入力してください。" };
+          var yn = parseInt(yRaw, 10);
+          if (yn < 1) return { str: "", error: "年を確認してください。" };
+          var mRaw = ed.month.value.trim(), dRaw = ed.day.value.trim();
+          var mn = mRaw ? parseInt(mRaw, 10) : null;
+          var dn = dRaw ? parseInt(dRaw, 10) : null;
+          if (mRaw && (!/^\d+$/.test(mRaw) || mn < 1 || mn > 12)) return { str: "", error: "月は1〜12で入力してください。" };
+          if (dRaw && !mRaw) return { str: "", error: "日を入れる場合は、月も入力してください。" };
+          var era = eraByName(ed.era.value);
+          var gy = era ? era.startYear + yn - 1 : yn;
+          if (dn != null && (!/^\d+$/.test(dRaw) || dn < 1 || dn > daysIn(gy, mn))) return { str: "", error: "日が正しくありません。" };
+          return { str: formatStored(gy, mn, dn), error: "" };
+        }
+        function updatePreview(ed) {
+          if (!ed.year.value.trim()) { ed.preview.textContent = ""; ed.preview.className = "date-preview"; return; }
+          var r = readEditor(ed);
+          if (r.error) { ed.preview.textContent = r.error; ed.preview.className = "date-preview warn"; return; }
+          var txt = "＝ " + formatDateDisplay(r.str);
+          var warn = false;
+          var eraName = ed.era.value;
+          if (eraName) {
+            var p = parseStoredDate(r.str), eraObj = eraByName(eraName);
+            if (p && eraObj) {
+              if (p.m == null) {
+                var endY = eraObj.end ? eraObj.end[0] : 9999;
+                warn = !(eraObj.startYear <= p.y && p.y <= endY);
+              } else {
+                var w = warekiSingle(p.y, p.m, p.d);
+                warn = !w || w.name !== eraName;
+              }
+            }
+            if (warn) txt += "（選んだ元号の期間外のため、実際の元号で表示しています）";
+          }
+          ed.preview.textContent = txt;
+          ed.preview.className = "date-preview" + (warn ? " warn" : "");
+        }
+        function setDateEditor(ed, str) {
+          var p = parseStoredDate(str);
+          if (!p) {
+            ed.era.value = ""; ed.year.value = ""; ed.month.value = ""; ed.day.value = "";
+            ed.era.dataset.prev = "";
+            updatePreview(ed);
+            return;
+          }
+          var w = warekiSingle(p.y, p.m, p.d);
+          if (w) { ed.era.value = w.name; ed.year.value = String(w.year); }
+          else { ed.era.value = ""; ed.year.value = String(p.y); }
+          ed.month.value = p.m != null ? String(p.m) : "";
+          ed.day.value = p.d != null ? String(p.d) : "";
+          ed.era.dataset.prev = ed.era.value;
+          updatePreview(ed);
+        }
+        [birthEd, deathEd].forEach(function (ed) {
+          [ed.year, ed.month, ed.day].forEach(function (inp) {
+            inp.addEventListener("input", function () { updatePreview(ed); });
+          });
+          ed.era.addEventListener("change", function () {
+            /* 元号⇔西暦を切り替えたら、同じ日付のまま年を換算し直す */
+            var prevEra = eraByName(ed.era.dataset.prev || "");
+            var yRaw = ed.year.value.trim();
+            var outOfRange = false;
+            if (/^\d+$/.test(yRaw)) {
+              var gy = prevEra ? prevEra.startYear + parseInt(yRaw, 10) - 1 : parseInt(yRaw, 10);
+              var newEra = eraByName(ed.era.value);
+              var ny = newEra ? gy - newEra.startYear + 1 : gy;
+              if (ny < 1) { ed.year.value = ""; outOfRange = true; }
+              else ed.year.value = String(ny);
+            }
+            ed.era.dataset.prev = ed.era.value;
+            updatePreview(ed);
+            if (outOfRange) {
+              ed.preview.textContent = "その年は" + ed.era.value + "ではありません。";
+              ed.preview.className = "date-preview warn";
+            }
+          });
+        });
 
         function personOptions(excludeId) {
           return state.persons.filter(function (p) { return p.id !== excludeId; })
@@ -1222,6 +1444,8 @@
           state.selectedId = null;
           draftSpouses = [];
           form.reset();
+          setDateEditor(birthEd, "");
+          setDateEditor(deathEd, "");
           els.title.textContent = "人物を追加する";
           els.submit.textContent = "追加する";
           els.del.hidden = true;
@@ -1237,7 +1461,8 @@
           draftSpouses = p.spouses.slice();
           els.name.value = p.name; els.kana.value = p.kana || "";
           els.sex.value = p.sex || ""; els.honseki.value = p.honseki || "";
-          els.birth.value = p.birth || ""; els.death.value = p.death || "";
+          setDateEditor(birthEd, p.birth || "");
+          setDateEditor(deathEd, p.death || "");
           els.memo.value = p.memo || "";
           fillParentSelects();
           els.father.value = p.father || ""; els.mother.value = p.mother || "";
@@ -1271,10 +1496,13 @@
           var father = els.father.value ? Number(els.father.value) : null;
           var mother = els.mother.value ? Number(els.mother.value) : null;
           if (father && father === mother) { els.msg.textContent = "父と母に同じ人は選べません。"; return; }
+          var bRes = readEditor(birthEd), dRes = readEditor(deathEd);
+          if (bRes.error) { els.msg.textContent = "生年月日：" + bRes.error; return; }
+          if (dRes.error) { els.msg.textContent = "没年月日：" + dRes.error; return; }
           var data = {
             name: name, kana: els.kana.value.trim(), sex: els.sex.value,
             honseki: els.honseki.value.trim(),
-            birth: els.birth.value.trim(), death: els.death.value.trim(),
+            birth: bRes.str, death: dRes.str,
             father: father, mother: mother, memo: els.memo.value.trim()
           };
           var target;
@@ -1325,7 +1553,8 @@
           if (!state.persons.length) { box.innerHTML = '<span style="font-size:13px; color:var(--ink-soft);">まだいません</span>'; return; }
           box.innerHTML = state.persons.map(function (p) {
             var dot = p.sex === "m" ? "var(--male)" : p.sex === "f" ? "var(--female)" : "#999";
-            return '<button type="button" class="chip' + (state.selectedId === p.id ? " on" : "") + '" data-chip="' + p.id + '"><span class="dot" style="background:' + dot + '"></span>' + esc(p.name) + "</button>";
+            var yrs = yearsLabel(p);
+            return '<button type="button" class="chip' + (state.selectedId === p.id ? " on" : "") + '" data-chip="' + p.id + '"><span class="dot" style="background:' + dot + '"></span>' + esc(p.name) + (yrs ? '<span class="chip-years">' + esc(yrs) + "</span>" : "") + "</button>";
           }).join("");
           box.querySelectorAll("[data-chip]").forEach(function (b) {
             b.addEventListener("click", function () { selectPerson(Number(b.getAttribute("data-chip")), false); });

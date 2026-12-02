@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>戸籍を辿る</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f4efe3;
+        --bg-soft: #ede5d2;
+        --surface: #fffdf6;
+        --surface-2: #faf5e9;
+        --ink: #2c2620;
+        --ink-soft: #5d5546;
+        --line: #d8cdb2;
+        --line-strong: #b8a97f;
+        --ai: #2e4a68;
+        --ai-soft: #dce6ef;
+        --shu: #b23a26;
+        --shu-soft: #f7e3dc;
+        --gold: #8a6d2f;
+        --male: #2e4a68;
+        --female: #a83a54;
+        --node-bg: #fffdf6;
+        --node-line: #b8a97f;
+        --shadow: 0 1px 3px rgba(60, 48, 20, .14), 0 6px 18px rgba(60, 48, 20, .07);
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16181d;
+          --bg-soft: #1d2026;
+          --surface: #22252d;
+          --surface-2: #262a33;
+          --ink: #ece5d3;
+          --ink-soft: #b3ab97;
+          --line: #3d414d;
+          --line-strong: #5b6070;
+          --ai: #9dbfdd;
+          --ai-soft: #2a3648;
+          --shu: #e88a72;
+          --shu-soft: #452e28;
+          --gold: #c9a959;
+          --male: #9dbfdd;
+          --female: #e79bb0;
+          --node-bg: #262a33;
+          --node-line: #5b6070;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+        font-size: 15px;
+        line-height: 1.75;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font-family: inherit; cursor: pointer; }
+      h1, h2, h3, .serif { font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif; }
+      a { color: var(--ai); }
+      :focus-visible { outline: 2px solid var(--shu); outline-offset: 2px; }
+
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- Tabs ---------- */
+      .tabs {
+        display: flex; gap: 8px; flex-wrap: wrap;
+        padding: 18px 0 0;
+      }
+      .tab-btn {
+        flex: 1 1 200px;
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--ink-soft);
+        text-align: left;
+        box-shadow: var(--shadow);
+      }
+      .tab-btn .t-num {
+        font-family: "Noto Serif JP", serif; font-weight: 900; font-size: 20px;
+        color: var(--line-strong); line-height: 1;
+      }
+      .tab-btn .t-name { font-family: "Noto Serif JP", serif; font-weight: 700; font-size: 17px; color: var(--ink); display: block; line-height: 1.3; }
+      .tab-btn .t-sub { font-size: 12px; display: block; line-height: 1.4; }
+      .tab-btn[aria-selected="true"] { border-color: var(--shu); background: var(--surface); }
+      .tab-btn[aria-selected="true"] .t-num { color: var(--shu); }
+      .privacy-note {
+        margin: 12px 0 0; font-size: 12.5px; color: var(--ink-soft);
+        display: flex; gap: 8px; align-items: flex-start;
+      }
+      .privacy-note svg { flex: 0 0 auto; margin-top: 3px; }
+
+      /* ---------- Tree layout ---------- */
+      .tree-layout {
+        display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px;
+        margin-top: 16px; align-items: start;
+      }
+      @media (max-width: 900px) {
+        .tree-layout { grid-template-columns: minmax(0, 1fr); }
+      }
+      .canvas-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .toolbar {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        padding: 10px 12px; border-bottom: 1px solid var(--line);
+        background: var(--surface-2);
+      }
+      .toolbar .stats { font-size: 13px; color: var(--ink-soft); margin-right: auto; }
+      .toolbar .stats strong { color: var(--ink); font-size: 15px; }
+      .btn {
+        border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+        border-radius: 8px; padding: 6px 12px; font-size: 13.5px; font-weight: 500;
+        display: inline-flex; align-items: center; gap: 6px; line-height: 1.3;
+      }
+      .btn:hover { border-color: var(--shu); color: var(--shu); }
+      .btn.primary { background: var(--shu); border-color: var(--shu); color: #fff8f2; font-weight: 700; }
+      .btn.primary:hover { color: #fff8f2; filter: brightness(1.08); }
+      .btn.ai { background: var(--ai); border-color: var(--ai); color: #f2f7fc; font-weight: 700; }
+      .btn.ai:hover { color: #f2f7fc; filter: brightness(1.12); }
+      .btn.danger:hover { border-color: #c0392b; color: #c0392b; }
+      .btn.small { padding: 4px 9px; font-size: 12.5px; min-height: 2rem; }
+      .zoom-group { display: inline-flex; gap: 4px; }
+      .zoom-group .btn { padding: 6px 10px; font-size: 15px; }
+
+      .canvas-scroll { position: relative; }
+      #treeSvg {
+        display: block; width: 100%; height: 560px;
+        background:
+          radial-gradient(circle, var(--line) 1px, transparent 1px);
+        background-size: 26px 26px;
+        background-color: var(--surface-2);
+        touch-action: none; cursor: grab;
+      }
+      #treeSvg.dragging { cursor: grabbing; }
+      @media (max-width: 900px) { #treeSvg { height: 480px; } }
+      .empty-state {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center;
+        padding: 24px; gap: 6px; pointer-events: none;
+      }
+      .empty-state .big { font-family: "Noto Serif JP", serif; font-size: 21px; font-weight: 700; }
+      .empty-state p { margin: 0; color: var(--ink-soft); font-size: 13.5px; max-width: 420px; }
+      .empty-state .btn { pointer-events: auto; margin-top: 10px; }
+
+      .node-card { cursor: pointer; }
+      .node-card rect { fill: var(--node-bg); stroke: var(--node-line); stroke-width: 1.2; }
+      .node-card:hover rect { stroke: var(--shu); }
+      .node-card.selected rect { stroke: var(--shu); stroke-width: 2.4; }
+      .node-card text { fill: var(--ink); pointer-events: none; }
+      .node-name { font-family: "Noto Serif JP", serif; font-weight: 700; font-size: 14.5px; }
+      .node-years { font-size: 10.5px; fill: var(--ink-soft) !important; }
+      .connector { stroke: var(--line-strong); stroke-width: 1.4; fill: none; }
+      .couple-line { stroke: var(--shu); stroke-width: 1.6; stroke-dasharray: 4 3; }
+
+      /* ---------- Side panel ---------- */
+      .panel {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow); padding: 16px;
+      }
+      .panel h2 { margin: 0 0 4px; font-size: 18px; }
+      .panel .hint { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-soft); }
+      .field { margin-bottom: 10px; }
+      .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 3px; }
+      .field input[type="text"], .field select, .field textarea {
+        width: 100%; padding: 7px 10px; font-size: 14.5px; font-family: inherit;
+        background: var(--surface-2); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 8px;
+      }
+      .field textarea { min-height: 56px; resize: vertical; }
+      .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .spouse-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+      .spouse-tag {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--shu-soft); color: var(--ink); border-radius: 999px;
+        padding: 3px 6px 3px 12px; font-size: 13px;
+      }
+      .spouse-tag button {
+        border: none; background: transparent; color: var(--shu); font-size: 15px;
+        min-height: 1.8rem; min-width: 1.8rem; padding: 0; line-height: 1; border-radius: 50%;
+      }
+      .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .msg { font-size: 13px; color: var(--shu); min-height: 1.4em; margin-top: 8px; }
+
+      .person-list { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 14px; }
+      .person-list h3 { margin: 0 0 8px; font-size: 14px; }
+      .person-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 999px; padding: 5px 12px; font-size: 13px;
+      }
+      .chip:hover { border-color: var(--ai); }
+      .chip.on { background: var(--ai); border-color: var(--ai); color: #f2f7fc; font-weight: 700; }
+      .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+
+      .data-actions { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 14px; }
+      .data-actions h3 { margin: 0 0 4px; font-size: 14px; }
+      .data-actions p { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-soft); }
+      .data-actions .row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      /* ---------- Guide ---------- */
+      .guide { margin-top: 8px; }
+      .guide section { margin-top: 34px; }
+      .guide h2 {
+        font-size: 22px; margin: 0 0 6px; padding-bottom: 8px;
+        border-bottom: 2px solid var(--ink);
+        display: flex; align-items: baseline; gap: 10px;
+      }
+      .guide h2 .no {
+        font-size: 13px; color: var(--shu); font-family: "Noto Sans JP", sans-serif;
+        font-weight: 700; letter-spacing: .08em;
+      }
+      .guide h3 { font-size: 16.5px; margin: 18px 0 6px; }
+      .guide p { margin: 6px 0; }
+      .lead { color: var(--ink-soft); margin: 0 0 10px !important; }
+
+      .steps { display: grid; gap: 12px; margin-top: 14px; }
+      .step {
+        display: grid; grid-template-columns: 52px 1fr; gap: 14px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px; box-shadow: var(--shadow);
+      }
+      .step .n {
+        font-family: "Noto Serif JP", serif; font-weight: 900; font-size: 26px;
+        width: 52px; height: 52px; border-radius: 50%;
+        border: 2px solid var(--shu); color: var(--shu);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .step h3 { margin: 2px 0 4px; font-size: 16.5px; }
+      .step p { margin: 0; font-size: 14px; }
+      .step .point {
+        margin-top: 8px; font-size: 13px; background: var(--surface-2);
+        border: 1px dashed var(--line-strong); border-radius: 8px; padding: 8px 12px;
+      }
+      .step .point b { color: var(--shu); }
+
+      .method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+      .method {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px; box-shadow: var(--shadow);
+      }
+      .method h3 { margin: 0 0 2px; font-size: 16px; }
+      .method .tag {
+        display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 9px;
+        border-radius: 999px; background: var(--ai-soft); color: var(--ai); margin-bottom: 8px;
+      }
+      .method .tag.warn { background: var(--shu-soft); color: var(--shu); }
+      .method ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
+      .method li { margin: 3px 0; }
+
+      table.fees {
+        width: 100%; border-collapse: collapse; margin-top: 12px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+        font-size: 14px;
+      }
+      table.fees th, table.fees td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      table.fees th { background: var(--surface-2); font-size: 13px; color: var(--ink-soft); }
+      table.fees tr:last-child td { border-bottom: none; }
+      table.fees td.price { font-weight: 700; white-space: nowrap; font-family: "Noto Serif JP", serif; }
+      table.fees td .sub { display: block; font-size: 12.5px; color: var(--ink-soft); }
+
+      .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
+      .tip { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+      .tip h3 { margin: 0 0 6px; font-size: 15.5px; }
+      .tip p { margin: 0; font-size: 13.5px; }
+      .tip .example {
+        margin-top: 10px; background: var(--surface-2); border-radius: 8px; padding: 8px 12px;
+        font-family: "Noto Serif JP", serif; font-size: 14px;
+      }
+      .tip .example span { color: var(--shu); font-weight: 700; }
+
+      .checklist {
+        list-style: none; margin: 12px 0 0; padding: 16px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+      }
+      .checklist li {
+        padding: 8px 0 8px 30px; position: relative; border-bottom: 1px dashed var(--line);
+        font-size: 14px;
+      }
+      .checklist li:last-child { border-bottom: none; }
+      .checklist li::before {
+        content: ""; position: absolute; left: 2px; top: 13px;
+        width: 13px; height: 13px; border: 2px solid var(--line-strong); border-radius: 3px;
+      }
+      .checklist li b { color: var(--ai); }
+
+      .glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 28px; margin-top: 8px; }
+      .glossary div { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+      .glossary dt { font-family: "Noto Serif JP", serif; font-weight: 700; font-size: 15.5px; }
+      .glossary dt .yomi { font-size: 12px; color: var(--ink-soft); font-family: "Noto Sans JP", sans-serif; font-weight: 400; margin-left: 6px; }
+      .glossary dd { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+
+      .caution {
+        background: var(--shu-soft); border: 1px solid var(--shu); border-radius: 12px;
+        padding: 16px; margin-top: 14px;
+      }
+      .caution h3 { margin: 0 0 6px; color: var(--shu); font-size: 16px; }
+      .caution ul { margin: 0; padding-left: 18px; font-size: 14px; }
+      .caution li { margin: 4px 0; }
+
+      .source-note { margin-top: 36px; font-size: 12.5px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 12px; }
+
+      /* ---------- Ledger ---------- */
+      .ledger-summary {
+        margin-top: 16px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px;
+        display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      }
+      .ledger-progress { display: flex; align-items: center; gap: 12px; flex: 1 1 320px; min-width: 260px; }
+      .lp-num { font-size: 14px; white-space: nowrap; }
+      .lp-num strong { font-family: "Noto Serif JP", serif; font-size: 24px; color: var(--shu); }
+      .lp-bar { flex: 1; height: 10px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+      .lp-fill { height: 100%; width: 0%; background: var(--shu); border-radius: 999px; transition: width .3s ease; }
+      @media (prefers-reduced-motion: reduce) { .lp-fill { transition: none; } }
+      .lp-pct { font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+      .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+      .filter-btn[aria-pressed="true"] { background: var(--ai); border-color: var(--ai); color: #f2f7fc; font-weight: 700; }
+      .ledger-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; margin-top: 16px; align-items: start; }
+      @media (max-width: 900px) { .ledger-layout { grid-template-columns: minmax(0, 1fr); } }
+      .record-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 12px;
+      }
+      .rc-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+      .rc-honseki { font-family: "Noto Serif JP", serif; font-weight: 700; font-size: 16.5px; line-height: 1.4; }
+      .rc-sub { font-size: 13px; color: var(--ink-soft); }
+      .badge {
+        flex: 0 0 auto; font-size: 12px; font-weight: 700; padding: 2px 11px; border-radius: 999px;
+        border: 1px solid var(--line-strong); color: var(--ink-soft); background: var(--surface-2);
+      }
+      .badge.sent { background: var(--ai-soft); border-color: var(--ai); color: var(--ai); }
+      .badge.got { background: var(--shu); border-color: var(--shu); color: #fff8f2; }
+      .rc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px 16px; margin: 10px 0 0; }
+      .rc-grid div { min-width: 0; }
+      .rc-grid dt { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); }
+      .rc-grid dd { margin: 0; font-size: 14px; }
+      .rc-memo { margin: 8px 0 0; font-size: 13px; color: var(--ink-soft); white-space: pre-wrap; }
+      .rc-actions { display: flex; gap: 8px; margin-top: 10px; }
+      .ledger-empty {
+        background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 12px;
+        padding: 28px 20px; text-align: center; color: var(--ink-soft); font-size: 14px;
+      }
+      .ledger-empty .big { font-family: "Noto Serif JP", serif; font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+      .field input[type="date"], .field input[type="number"] {
+        width: 100%; padding: 7px 10px; font-size: 14.5px; font-family: inherit;
+        background: var(--surface-2); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 8px;
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="tabs" role="tablist" aria-label="機能の切り替え">
+        <button class="tab-btn" role="tab" id="tab-tree" aria-selected="true" aria-controls="panel-tree" data-tab="tree">
+          <span class="t-num">一</span>
+          <span><span class="t-name">家系図をつくる</span><span class="t-sub">戸籍から読み取った家族を、系図に組み立てる</span></span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-ledger" aria-selected="false" aria-controls="panel-ledger" data-tab="ledger">
+          <span class="t-num">二</span>
+          <span><span class="t-name">請求・取得を管理する</span><span class="t-sub">どの戸籍を・どこへ・いつ請求したかを台帳で管理</span></span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-guide" aria-selected="false" aria-controls="panel-guide" data-tab="guide">
+          <span class="t-num">三</span>
+          <span><span class="t-name">戸籍の辿り方ガイド</span><span class="t-sub">取り寄せ方・読み解き方・用語をまとめた手引き</span></span>
+        </button>
+      </div>
+      <p class="privacy-note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span>入力した内容は、このブラウザの中だけで処理・保存され、外部に送信されることはありません。保存先はこの端末のブラウザ内だけなので、別の端末では表示されません。大事な記録はファイルにも書き出して保管してください。</span>
+      </p>
+
+      <!-- ================= 家系図 ================= -->
+      <div id="panel-tree" role="tabpanel" aria-labelledby="tab-tree">
+        <div class="tree-layout">
+          <div class="canvas-card">
+            <div class="toolbar">
+              <span class="stats" id="stats">登録 <strong>0</strong> 人</span>
+              <label style="font-size:13px; color:var(--ink-soft); display:inline-flex; align-items:center; gap:6px;">
+                起点
+                <select id="rootSelect" style="max-width:170px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font-size:13.5px;"></select>
+              </label>
+              <span class="zoom-group">
+                <button class="btn" id="zoomOut" aria-label="縮小">−</button>
+                <button class="btn" id="zoomFit">全体</button>
+                <button class="btn" id="zoomIn" aria-label="拡大">＋</button>
+              </span>
+              <button class="btn" id="svgDownload">画像で保存</button>
+            </div>
+            <div class="canvas-scroll">
+              <svg id="treeSvg" role="img" aria-label="家系図"></svg>
+              <div class="empty-state" id="emptyState">
+                <div class="big serif">まだ誰も登録されていません</div>
+                <p>右（下）のフォームから、まず自分か、たどり着いた一番古い先祖を1人登録してみてください。父・母・配偶者を結ぶと、系図が自動で組み上がります。</p>
+                <button class="btn" id="loadSample">架空のサンプル家系で試す</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel" aria-label="人物の登録と編集">
+            <h2 class="serif" id="formTitle">人物を登録する</h2>
+            <p class="hint">戸籍謄本・除籍謄本に書かれた内容を写していきます。生年・没年は西暦だけでも大丈夫です。</p>
+            <form id="personForm" autocomplete="off">
+              <div class="field-row">
+                <div class="field">
+                  <label for="fName">氏名</label>
+                  <input type="text" id="fName" placeholder="山田 太郎" required />
+                </div>
+                <div class="field">
+                  <label for="fKana">ふりがな</label>
+                  <input type="text" id="fKana" placeholder="やまだ たろう" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="fSex">性別</label>
+                  <select id="fSex">
+                    <option value="">不明・未入力</option>
+                    <option value="m">男</option>
+                    <option value="f">女</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fHonseki">本籍地メモ</label>
+                  <input type="text" id="fHonseki" placeholder="○○県○○市○○町1番地" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="fBirth">生年（西暦）</label>
+                  <input type="text" id="fBirth" inputmode="numeric" placeholder="1950" />
+                </div>
+                <div class="field">
+                  <label for="fDeath">没年（西暦）</label>
+                  <input type="text" id="fDeath" inputmode="numeric" placeholder="2020" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="fFather">父</label>
+                  <select id="fFather"><option value="">（未設定）</option></select>
+                </div>
+                <div class="field">
+                  <label for="fMother">母</label>
+                  <select id="fMother"><option value="">（未設定）</option></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="fSpouse">配偶者を追加</label>
+                <div style="display:flex; gap:8px;">
+                  <select id="fSpouse" style="flex:1;"><option value="">（選んでください）</option></select>
+                  <button type="button" class="btn" id="addSpouseBtn">追加</button>
+                </div>
+                <div class="spouse-tags" id="spouseTags"></div>
+              </div>
+              <div class="field">
+                <label for="fMemo">メモ（出典の戸籍・続柄など）</label>
+                <textarea id="fMemo" placeholder="例：改製原戸籍（昭和）に長男と記載"></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn primary" id="submitBtn">登録する</button>
+                <button type="button" class="btn" id="setRootBtn" hidden>この人を起点にする</button>
+                <button type="button" class="btn" id="clearBtn">入力を消す</button>
+                <button type="button" class="btn danger" id="deleteBtn" hidden>この人を削除</button>
+              </div>
+              <p class="msg" id="formMsg" role="status"></p>
+            </form>
+
+            <div class="person-list">
+              <h3 class="serif">登録した人</h3>
+              <div class="person-chips" id="personChips"></div>
+            </div>
+
+            <div class="data-actions">
+              <h3 class="serif">データの保存・読み込み</h3>
+              <p>入力した内容（家系図と請求台帳）はこのブラウザに自動で保存され、次に開いたときも続きから使えます。別の端末で使うときや、念のための控えにはファイル書き出しが便利です。</p>
+              <div class="row">
+                <button class="btn ai" id="exportBtn">ファイルに保存</button>
+                <button class="btn" id="importBtn">ファイルを開く</button>
+                <input type="file" id="importFile" accept=".json,application/json" hidden />
+                <button class="btn danger" id="wipeBtn">全て消す</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ================= 請求・取得管理 ================= -->
+      <div id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden>
+        <div class="ledger-summary">
+          <div class="ledger-progress">
+            <span class="lp-num">取得済み <strong id="gotCount">0</strong> 件 ／ 全 <span id="totalCount">0</span> 件</span>
+            <div class="lp-bar"><div class="lp-fill" id="progressFill"></div></div>
+            <span class="lp-pct" id="progressPct"></span>
+          </div>
+          <div class="filter-row" role="group" aria-label="状態で絞り込む">
+            <button type="button" class="btn small filter-btn" data-filter="all" aria-pressed="true">すべて</button>
+            <button type="button" class="btn small filter-btn" data-filter="todo" aria-pressed="false">未請求（<span id="cntTodo">0</span>）</button>
+            <button type="button" class="btn small filter-btn" data-filter="sent" aria-pressed="false">請求済み（<span id="cntSent">0</span>）</button>
+            <button type="button" class="btn small filter-btn" data-filter="got" aria-pressed="false">取得済み（<span id="cntGot">0</span>）</button>
+          </div>
+        </div>
+
+        <div class="ledger-layout">
+          <div>
+            <div id="recordList"></div>
+            <div class="ledger-empty" id="ledgerEmpty">
+              <div class="big">まだ請求の記録がありません</div>
+              <p style="margin:0;">右（下）のフォームから、取り寄せたい戸籍を1件ずつ登録してください。「未請求 → 請求済み → 取得済み」と状態を進めていくと、遡りの進み具合が一目で分かります。</p>
+            </div>
+          </div>
+
+          <aside class="panel" aria-label="戸籍の請求記録の登録と編集">
+            <h2 class="serif" id="recordFormTitle">請求を登録する</h2>
+            <p class="hint">本籍地と筆頭者は、請求書に書く内容そのものです。手元の戸籍に書かれたとおりに入力しておくと、次の請求が楽になります。</p>
+            <form id="recordForm" autocomplete="off">
+              <div class="field">
+                <label for="rHonseki">本籍地</label>
+                <input type="text" id="rHonseki" placeholder="○○県○○市○○町1番地" required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="rHittosha">筆頭者</label>
+                  <input type="text" id="rHittosha" placeholder="山田 太郎" required />
+                </div>
+                <div class="field">
+                  <label for="rPerson">関連する人物</label>
+                  <select id="rPerson"><option value="">（なし）</option></select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="rType">戸籍の種類</label>
+                  <select id="rType">
+                    <option value="現在戸籍">現在戸籍</option>
+                    <option value="除籍謄本">除籍謄本</option>
+                    <option value="改製原戸籍（昭和）">改製原戸籍（昭和）</option>
+                    <option value="改製原戸籍（平成）">改製原戸籍（平成）</option>
+                    <option value="その他">その他</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="rStatus">状態</label>
+                  <select id="rStatus">
+                    <option value="todo">未請求</option>
+                    <option value="sent">請求済み</option>
+                    <option value="got">取得済み</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="rReqDate">請求日</label>
+                  <input type="date" id="rReqDate" />
+                </div>
+                <div class="field">
+                  <label for="rGotDate">取得日</label>
+                  <input type="date" id="rGotDate" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="rMethod">請求方法</label>
+                  <select id="rMethod">
+                    <option value="">（未選択）</option>
+                    <option value="窓口">窓口</option>
+                    <option value="郵送">郵送</option>
+                    <option value="広域交付">広域交付</option>
+                    <option value="その他">その他</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="rFee">手数料（円）</label>
+                  <input type="number" id="rFee" inputmode="numeric" min="0" step="1" placeholder="750" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="rMemo">メモ</label>
+                <textarea id="rMemo" placeholder="例：長男の出生を確認するため"></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn primary" id="recordSubmitBtn">登録する</button>
+                <button type="button" class="btn" id="recordClearBtn">入力を消す</button>
+                <button type="button" class="btn danger" id="recordDeleteBtn" hidden>この記録を削除</button>
+              </div>
+              <p class="msg" id="recordMsg" role="status"></p>
+            </form>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ================= ガイド ================= -->
+      <div id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <div class="guide">
+          <section>
+            <h2><span class="no">手順</span>先祖を遡る5つのステップ</h2>
+            <p class="lead">戸籍は「新しいものから古いものへ」たどるのが基本です。今の自分の戸籍を起点に、親、祖父母、曾祖父母…と一枚ずつ遡っていきます。</p>
+            <div class="steps">
+              <div class="step">
+                <div class="n">1</div>
+                <div>
+                  <h3>自分の戸籍謄本（全部事項証明書）を取る</h3>
+                  <p>まず自分の本籍地を確認します。戸籍には両親の氏名と、両親の本籍・筆頭者が書かれているので、次に取るべき戸籍が分かります。自分の本籍地が分からない場合は、本籍地入りの住民票で確認できます。</p>
+                  <div class="point"><b>見る場所：</b>「父母の氏名」「父母の本籍・筆頭者」の欄。ここが遡りの出発点です。</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="n">2</div>
+                <div>
+                  <h3>両親の戸籍を取る</h3>
+                  <p>両親の本籍地の市区町村へ、戸籍謄本を請求します。両親の戸籍には祖父母の情報が載っています。両親が婚姻で新しい戸籍を作っている場合、その前の戸籍（出生時の戸籍）も必要になることがあります。</p>
+                  <div class="point"><b>コツ：</b>父方・母方で本籍地が違うのが普通です。それぞれ別々に請求します。</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="n">3</div>
+                <div>
+                  <h3>除籍謄本で「抜けた人」を追う</h3>
+                  <p>婚姻・死亡などで戸籍から抜けた人は「除籍」として記録が残ります。戸籍に載っていた全員が除籍になると、その戸籍自体が「除籍簿」に移ります。亡くなった先祖や、結婚して別戸籍へ移った親族を追うには除籍謄本が欠かせません。</p>
+                  <div class="point"><b>見る場所：</b>除籍事由（婚姻・死亡・分家など）と、その日付。除籍の保存期間は150年です。</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="n">4</div>
+                <div>
+                  <h3>改製原戸籍で、作り替え前の姿を見る</h3>
+                  <p>戸籍は何度か様式が作り替えられてきました（昭和23年の新民法施行時、平成のコンピュータ化など）。作り替え前の戸籍が「改製原戸籍謄本」です。改製で書き写されなかった情報（すでに除籍されていた人など）は、こちらにしか残っていないことがあります。</p>
+                  <div class="point"><b>コツ：</b>「この人の親が出てこない」と行き詰まったら、改製原戸籍を取り寄せてみてください。</div>
+                </div>
+              </div>
+              <div class="step">
+                <div class="n">5</div>
+                <div>
+                  <h3>明治19年式戸籍まで遡る</h3>
+                  <p>多くの家では、明治19年（1886年）に作られた戸籍まで遡れます。江戸時代生まれの先祖の名前に出会えることもあります。それより前は戸籍では追えないため、お寺の過去帳、お墓の戒名・没年、位牌、地域の系図などが手がかりになります（過去帳の閲覧可否はお寺によります）。</p>
+                  <div class="point"><b>注意：</b>明治5年（1872年）の「壬申戸籍」は、現在は取得できません。また、戦災や震災で焼失してしまった戸籍もあります。</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2><span class="no">請求</span>戸籍の取り方・4つの方法</h2>
+            <p class="lead">戸籍は本籍地の市区町村が保管しています。2024年3月からは、本籍地以外の窓口でも取れる「広域交付」が始まり、かなり便利になりました。</p>
+            <div class="method-grid">
+              <div class="method">
+                <h3>広域交付（最寄りの窓口）</h3>
+                <span class="tag">2024年3月開始・いちばん手軽</span>
+                <ul>
+                  <li>本籍地以外の市区町村の窓口でも請求できる</li>
+                  <li>全国各地の本籍地分を1か所でまとめて請求可</li>
+                  <li>請求できるのは本人・配偶者・直系尊属（父母・祖父母）・直系卑属（子・孫）</li>
+                  <li>顔写真付きの本人確認書類（運転免許証・マイナンバーカード等）が必要</li>
+                  <li>郵送・代理人での請求は不可。抄本（個人事項証明書）と戸籍の附票は対象外</li>
+                </ul>
+              </div>
+              <div class="method">
+                <h3>本籍地の窓口</h3>
+                <span class="tag">確実・その場で受け取り</span>
+                <ul>
+                  <li>本籍地の市区町村役場の戸籍窓口へ</li>
+                  <li>請求書に本籍地と筆頭者を正確に書く</li>
+                  <li>本人確認書類と手数料を持参</li>
+                  <li>代理人が行く場合は委任状が必要</li>
+                  <li>古い戸籍の読み方を窓口で相談できることも</li>
+                </ul>
+              </div>
+              <div class="method">
+                <h3>郵送請求</h3>
+                <span class="tag">遠方の本籍地に</span>
+                <ul>
+                  <li>申請書は自治体のサイトから印刷できることが多い</li>
+                  <li>手数料は郵便局の「定額小為替」で支払う</li>
+                  <li>本人確認書類のコピーと、切手を貼った返信用封筒を同封</li>
+                  <li>往復の郵送日数がかかるので余裕を持って</li>
+                  <li>下のチェックリストに必要物をまとめました</li>
+                </ul>
+              </div>
+              <div class="method">
+                <h3>コンビニ交付</h3>
+                <span class="tag warn">取れるのは現在の戸籍だけ</span>
+                <ul>
+                  <li>マイナンバーカードを使ってコンビニの端末で発行</li>
+                  <li>本籍地の自治体が対応している場合のみ</li>
+                  <li>取れるのは現在の戸籍謄本・抄本（と附票）だけ</li>
+                  <li>除籍謄本・改製原戸籍は取れません</li>
+                  <li>先祖を遡る用途には向かないので注意</li>
+                </ul>
+              </div>
+            </div>
+
+            <h3>証明書の種類と手数料の目安</h3>
+            <table class="fees">
+              <thead>
+                <tr><th>証明書</th><th>中身</th><th>手数料</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>戸籍謄本</b><span class="sub">戸籍全部事項証明書</span></td>
+                  <td>その戸籍に載っている全員分の写し。遡りの基本はこれ。</td>
+                  <td class="price">450円</td>
+                </tr>
+                <tr>
+                  <td><b>戸籍抄本</b><span class="sub">個人事項証明書</span></td>
+                  <td>必要な1人分だけの写し。家族全員を追う用途には不向き。</td>
+                  <td class="price">450円</td>
+                </tr>
+                <tr>
+                  <td><b>除籍謄本</b><span class="sub">除籍全部事項証明書</span></td>
+                  <td>全員が抜けて閉じられた戸籍の写し。亡くなった先祖を追う要。</td>
+                  <td class="price">750円</td>
+                </tr>
+                <tr>
+                  <td><b>改製原戸籍謄本</b></td>
+                  <td>様式の作り替え前に使われていた戸籍の写し。古い記録はここに残る。</td>
+                  <td class="price">750円</td>
+                </tr>
+                <tr>
+                  <td><b>戸籍の附票</b></td>
+                  <td>住所の移り変わりの記録。人の移動を追うときに役立つ。広域交付の対象外。</td>
+                  <td class="price">300円前後</td>
+                </tr>
+              </tbody>
+            </table>
+            <p style="font-size:12.5px; color:var(--ink-soft);">※手数料は全国一律のものと自治体で定めるものがあります。附票などは自治体により異なるため、請求先の案内でご確認ください。</p>
+
+            <h3>郵送請求の同封物チェックリスト</h3>
+            <ul class="checklist">
+              <li><b>交付申請書</b>（本籍地・筆頭者・必要な証明書の種類と通数を記入）</li>
+              <li><b>手数料分の定額小為替</b>（郵便局で購入。何も書かずにそのまま入れる）</li>
+              <li><b>本人確認書類のコピー</b>（運転免許証・マイナンバーカードなど。現住所が分かるもの）</li>
+              <li><b>返信用封筒</b>（自分の住所・氏名を書き、切手を貼る）</li>
+              <li><b>関係が分かる資料</b>（請求者と対象者の関係を示す戸籍のコピーなど。自分の戸籍から遡る場合は手持ちの戸籍の写しがあると話が早い）</li>
+              <li><b>連絡先のメモ</b>（日中つながる電話番号。内容確認の電話が来ることがある）</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2><span class="no">読解</span>昔の戸籍を読むコツ</h2>
+            <p class="lead">明治〜昭和の戸籍は、手書き・旧字体・独特の言い回しの三重苦です。でも、型が分かれば意外と読めます。</p>
+            <div class="tips-grid">
+              <div class="tip">
+                <h3>続柄は「戸主から見た関係」</h3>
+                <p>昔の戸籍の続柄は、戸主（家の代表者）から見た関係で書かれています。「戸主の父の妻」「長男の妻」のように連なるので、まず戸主が誰かを確認してから読みます。</p>
+                <div class="example">例：「<span>戸主ノ二男</span>」＝戸主の二男</div>
+              </div>
+              <div class="tip">
+                <h3>旧字体・変体仮名に慣れる</h3>
+                <p>名前や地名には旧字体（國・澤・廣など）が使われ、平仮名は変体仮名（ゑ・ゐや、現在と形の違う仮名）で書かれることも。読めない字は、似た字や前後の文脈から当たりを付けます。</p>
+                <div class="example">例：「<span>ゑ</span>」は「え」、「<span>ゐ</span>」は「い」</div>
+              </div>
+              <div class="tip">
+                <h3>「家督相続」は戸主の交代</h3>
+                <p>旧民法の制度で、戸主が亡くなったり隠居したりすると、家督相続によって次の戸主が決まりました。戸籍に「家督相続」とあれば、そこで家の代表が代替わりした合図です。</p>
+                <div class="example">例：「<span>前戸主死亡ニ付家督相続</span>」</div>
+              </div>
+              <div class="tip">
+                <h3>分家・入夫・養子を拾う</h3>
+                <p>「分家」は新しく家を立てること、「入夫」は婿入り、「養子縁組」は家を継ぐための養子がよく見られます。実の親子関係と戸籍上の関係が違うことがあるので、除籍事由の欄を丁寧に追いましょう。</p>
+                <div class="example">例：「<span>○○県○○郡へ分家</span>」とあれば転出先が分かる</div>
+              </div>
+              <div class="tip">
+                <h3>年号と干支の換算</h3>
+                <p>生没年月日は和暦（明治・大正・昭和）で書かれ、古いものでは干支が添えられることも。西暦への換算は、明治＋1867、大正＋1911、昭和＋1925が目安です。</p>
+                <div class="example">例：明治30年 ＝ 30＋1867 ＝ <span>1897年</span></div>
+              </div>
+              <div class="tip">
+                <h3>地名は昔の郡・村で書かれる</h3>
+                <p>本籍地は「○○県○○郡○○村」のような旧地名のことが多く、市町村合併で今の地名と対応しないことがあります。旧地名は地図や自治体の沿革で照合できます。</p>
+                <div class="example">例：郡名が残っていれば、<span>合併前の町村</span>を特定する手がかりに</div>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2><span class="no">用語</span>用語集</h2>
+            <dl class="glossary">
+              <div><dt>本籍<span class="yomi">ほんせき</span></dt><dd>戸籍が置かれている場所。住所とは別物で、戸籍の請求は原則この本籍地の市区町村に行います。</dd></div>
+              <div><dt>筆頭者<span class="yomi">ひっとうしゃ</span></dt><dd>戸籍の最初に名前が載る人。戸籍を特定する目印になるので、請求書には本籍地とセットで正確に書きます。</dd></div>
+              <div><dt>戸主<span class="yomi">こしゅ</span></dt><dd>昭和23年（1948年）の新民法施行前まであった「家」の代表者。昔の戸籍の続柄は、この戸主を基準に書かれています。</dd></div>
+              <div><dt>除籍<span class="yomi">じょせき</span></dt><dd>婚姻・死亡・分家などで戸籍から抜けること。全員が除籍された戸籍は除籍簿に移され、150年間保存されます。</dd></div>
+              <div><dt>改製原戸籍<span class="yomi">かいせいげんこせき</span></dt><dd>法改正などで戸籍が作り替えられる前に使われていた戸籍。作り替え時に移されなかった人の記録が残ります。</dd></div>
+              <div><dt>広域交付<span class="yomi">こういきこうふ</span></dt><dd>2024年3月に始まった制度。本籍地以外の市区町村の窓口でも、戸籍・除籍の全部事項証明書などを請求できます。</dd></div>
+              <div><dt>直系尊属・直系卑属<span class="yomi">ちょっけいそんぞく・ひぞく</span></dt><dd>尊属は父母・祖父母など上の世代、卑属は子・孫など下の世代。兄弟姉妹やおじ・おばは「傍系」で、広域交付では請求できません。</dd></div>
+              <div><dt>戸籍の附票<span class="yomi">ふひょう</span></dt><dd>戸籍と一緒に管理される住所の履歴。いつ、どこへ引っ越したかを追えます。</dd></div>
+              <div><dt>壬申戸籍<span class="yomi">じんしんこせき</span></dt><dd>明治5年（1872年）に作られた最初の近代戸籍。現在は交付されず、戸籍で遡れるのは実質的に明治19年式からです。</dd></div>
+              <div><dt>家督相続<span class="yomi">かとくそうぞく</span></dt><dd>旧民法で、戸主の地位と財産を次の戸主が引き継ぐ制度。戸籍にこの言葉があれば戸主の代替わりの記録です。</dd></div>
+            </dl>
+          </section>
+
+          <div class="caution">
+            <h3>請求の前に知っておきたいこと</h3>
+            <ul>
+              <li>他人の戸籍は取れません。請求できるのは、原則として戸籍に載っている本人・配偶者・直系の親族などに限られます。</li>
+              <li>兄弟姉妹やおじ・おばの戸籍は、自分の戸籍からたどれる範囲を超えると請求が難しくなります。まず直系を遡るのが確実です。</li>
+              <li>戦災・震災で焼失した戸籍は再製されている場合がありますが、一部が欠けていることもあります。</li>
+              <li>作った家系図やメモを公開するときは、存命の人の個人情報（生年月日・現住所など）の扱いに十分注意してください。</li>
+            </ul>
+          </div>
+
+          <p class="source-note">制度の最新情報は法務省の案内でご確認ください：<a href="https://www.moj.go.jp/MINJI/minji04_00082" target="_blank" rel="noopener">法務省「戸籍法の一部を改正する法律について（令和6年3月1日施行）」</a></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Tabs ---------- */
+        var tabBtns = document.querySelectorAll(".tab-btn");
+        tabBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            tabBtns.forEach(function (b) { b.setAttribute("aria-selected", b === btn ? "true" : "false"); });
+            document.getElementById("panel-tree").hidden = btn.dataset.tab !== "tree";
+            document.getElementById("panel-ledger").hidden = btn.dataset.tab !== "ledger";
+            document.getElementById("panel-guide").hidden = btn.dataset.tab !== "guide";
+            if (btn.dataset.tab === "tree") { fitView(false); }
+            if (btn.dataset.tab === "ledger") { renderRecords(); }
+          });
+        });
+
+        /* ---------- State ---------- */
+        var state = { persons: [], selectedId: null, rootId: null, nextId: 1, records: [], nextRecordId: 1 };
+        var draftSpouses = [];
+
+        /* ---------- Storage (localStorage) ---------- */
+        var STORAGE_KEY = "koseki-tadori-v1";
+        function save() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              persons: state.persons, rootId: state.rootId, nextId: state.nextId,
+              records: state.records, nextRecordId: state.nextRecordId
+            }));
+          } catch (e) { /* 保存できない環境ではファイル書き出しを使う */ }
+        }
+        function normalizePerson(p, i) {
+          return {
+            id: Number(p.id) || i + 1, name: String(p.name || ""), kana: p.kana || "", sex: p.sex || "",
+            honseki: p.honseki || "", birth: p.birth || "", death: p.death || "",
+            father: p.father || null, mother: p.mother || null,
+            spouses: Array.isArray(p.spouses) ? p.spouses : [], memo: p.memo || ""
+          };
+        }
+        function normalizeRecord(r, i) {
+          return {
+            id: Number(r.id) || i + 1, honseki: String(r.honseki || ""), hittosha: String(r.hittosha || ""),
+            type: r.type || "現在戸籍",
+            status: ["todo", "sent", "got"].indexOf(r.status) >= 0 ? r.status : "todo",
+            reqDate: r.reqDate || "", gotDate: r.gotDate || "", method: r.method || "",
+            fee: (r.fee === 0 || r.fee) ? r.fee : "", personId: r.personId || null, memo: r.memo || ""
+          };
+        }
+        function loadStored() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            var d = JSON.parse(raw);
+            if (Array.isArray(d.persons)) state.persons = d.persons.filter(function (p) { return p && p.name; }).map(normalizePerson);
+            if (Array.isArray(d.records)) state.records = d.records.filter(function (r) { return r && (r.honseki || r.hittosha); }).map(normalizeRecord);
+            state.nextId = Number(d.nextId) || state.persons.reduce(function (m, p) { return Math.max(m, p.id); }, 0) + 1;
+            state.nextRecordId = Number(d.nextRecordId) || state.records.reduce(function (m, r) { return Math.max(m, r.id); }, 0) + 1;
+            state.rootId = d.rootId || null;
+          } catch (e) { /* 壊れた保存データは無視して空から始める */ }
+        }
+        loadStored();
+
+        function byId(id) {
+          for (var i = 0; i < state.persons.length; i++) if (state.persons[i].id === id) return state.persons[i];
+          return null;
+        }
+        function childrenOf(p) {
+          return state.persons.filter(function (c) { return c.father === p.id || c.mother === p.id; });
+        }
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+          });
+        }
+
+        /* ---------- Tree layout ---------- */
+        var NW = 150, NH = 56, PAIR_GAP = 16, H_GAP = 30, V_GAP = 92;
+
+        function layoutNode(person, depth, path) {
+          var spouse = null;
+          for (var i = 0; i < person.spouses.length; i++) {
+            var sp = byId(person.spouses[i]);
+            if (sp && !path[sp.id]) { spouse = sp; break; }
+          }
+          var unitW = spouse ? NW * 2 + PAIR_GAP : NW;
+          var newPath = Object.assign({}, path);
+          newPath[person.id] = true;
+          if (spouse) newPath[spouse.id] = true;
+          var kids = childrenOf(person).filter(function (c) { return !newPath[c.id]; });
+          var childNodes = kids.map(function (c) { return layoutNode(c, depth + 1, newPath); });
+          var kidsW = childNodes.reduce(function (s, n) { return s + n.width; }, 0) + H_GAP * Math.max(0, childNodes.length - 1);
+          var width = Math.max(unitW, kidsW);
+          return { person: person, spouse: spouse, depth: depth, width: width, unitW: unitW, children: childNodes, x: 0, y: depth * (NH + V_GAP) };
+        }
+        function place(node, left) {
+          node.x = left + node.width / 2;
+          var kidsW = node.children.reduce(function (s, n) { return s + n.width; }, 0) + H_GAP * Math.max(0, node.children.length - 1);
+          var cx = left + (node.width - kidsW) / 2;
+          node.children.forEach(function (c) { place(c, cx); cx += c.width + H_GAP; });
+        }
+        function descendantCount(p, seen) {
+          seen = seen || {};
+          if (seen[p.id]) return 0;
+          seen[p.id] = true;
+          var n = 1;
+          childrenOf(p).forEach(function (c) { n += descendantCount(c, seen); });
+          return n;
+        }
+        function pickRoot() {
+          if (state.rootId && byId(state.rootId)) return byId(state.rootId);
+          var tops = state.persons.filter(function (p) {
+            return !(p.father && byId(p.father)) && !(p.mother && byId(p.mother));
+          });
+          var pool = tops.length ? tops : state.persons;
+          var best = pool[0], bestN = -1;
+          pool.forEach(function (p) { var n = descendantCount(p); if (n > bestN) { bestN = n; best = p; } });
+          return best;
+        }
+
+        var svg = document.getElementById("treeSvg");
+        var view = { x: 0, y: 0, w: 800, h: 560 };
+        var contentBox = null;
+
+        function yearsLabel(p) {
+          var b = p.birth || "", d = p.death || "";
+          if (!b && !d) return "";
+          return (b || "?") + " – " + (d || "");
+        }
+        function nodeSVG(p, cx, y, isSpouse) {
+          var x = cx - NW / 2;
+          var dot = p.sex === "m" ? "var(--male)" : p.sex === "f" ? "var(--female)" : "#999";
+          var sel = state.selectedId === p.id ? " selected" : "";
+          var html = '<g class="node-card' + sel + '" data-id="' + p.id + '" transform="translate(' + x + "," + y + ')">' +
+            '<rect width="' + NW + '" height="' + NH + '" rx="9"></rect>' +
+            '<circle cx="14" cy="18" r="4.5" fill="' + dot + '"></circle>' +
+            '<text class="node-name" x="26" y="24">' + esc(p.name) + "</text>" +
+            '<text class="node-years" x="26" y="43">' + esc(yearsLabel(p)) + "</text></g>";
+          return html;
+        }
+        function renderNode(node, out) {
+          var unitLeft = node.x - node.unitW / 2;
+          var pCx = node.spouse ? unitLeft + NW / 2 : node.x;
+          var sCx = node.spouse ? unitLeft + NW + PAIR_GAP + NW / 2 : null;
+          out.push(nodeSVG(node.person, pCx, node.y, false));
+          if (node.spouse) {
+            out.push(nodeSVG(node.spouse, sCx, node.y, true));
+            out.push('<line class="couple-line" x1="' + (pCx + NW / 2) + '" y1="' + (node.y + 20) + '" x2="' + (sCx - NW / 2) + '" y2="' + (node.y + 20) + '"></line>');
+          }
+          if (node.children.length) {
+            var busY = node.y + NH + V_GAP / 2;
+            out.push('<path class="connector" d="M' + node.x + " " + (node.y + NH) + " V" + busY + '"></path>');
+            var first = node.children[0], last = node.children[node.children.length - 1];
+            out.push('<path class="connector" d="M' + first.x + " " + busY + " H" + last.x + '"></path>');
+            node.children.forEach(function (c) {
+              out.push('<path class="connector" d="M' + c.x + " " + busY + " V" + c.y + '"></path>');
+            });
+          }
+          node.children.forEach(function (c) { renderNode(c, out); });
+        }
+
+        function render() {
+          save();
+          renderChips();
+          renderRootSelect();
+          fillParentSelects();
+          var stats = document.getElementById("stats");
+          var empty = document.getElementById("emptyState");
+          if (!state.persons.length) {
+            svg.innerHTML = "";
+            empty.hidden = false;
+            stats.innerHTML = "登録 <strong>0</strong> 人";
+            contentBox = null;
+            return;
+          }
+          empty.hidden = true;
+          var root = pickRoot();
+          var tree = layoutNode(root, 0, {});
+          place(tree, 40);
+          var maxDepth = 0, count = 0;
+          (function walk(n) { maxDepth = Math.max(maxDepth, n.depth); count += n.spouse ? 2 : 1; n.children.forEach(walk); })(tree);
+          var out = [];
+          renderNode(tree, out);
+          svg.innerHTML = out.join("");
+          contentBox = { w: tree.width + 80, h: (maxDepth + 1) * NH + maxDepth * V_GAP + 60 };
+          stats.innerHTML = "登録 <strong>" + state.persons.length + "</strong> 人 ／ 表示中 " + count + " 人・" + (maxDepth + 1) + " 世代";
+          svg.querySelectorAll(".node-card").forEach(function (g) {
+            g.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              selectPerson(Number(g.getAttribute("data-id")), false);
+            });
+          });
+          fitView(true);
+        }
+
+        /* ---------- View (pan / zoom) ---------- */
+        function applyView() {
+          svg.setAttribute("viewBox", view.x + " " + view.y + " " + view.w + " " + view.h);
+        }
+        function fitView(keepIfUserMoved) {
+          if (!contentBox) { view = { x: 0, y: 0, w: 800, h: 560 }; applyView(); return; }
+          var rect = svg.getBoundingClientRect();
+          var scale = Math.max(contentBox.w / rect.width, contentBox.h / rect.height);
+          view.w = rect.width * scale;
+          view.h = rect.height * scale;
+          view.x = (contentBox.w - view.w) / 2;
+          view.y = -20;
+          applyView();
+        }
+        function zoom(factor) {
+          var cx = view.x + view.w / 2, cy = view.y + view.h / 2;
+          view.w = Math.min(6000, Math.max(120, view.w * factor));
+          view.h = view.w * (svg.getBoundingClientRect().height / svg.getBoundingClientRect().width);
+          view.x = cx - view.w / 2; view.y = cy - view.h / 2;
+          applyView();
+        }
+        document.getElementById("zoomIn").addEventListener("click", function () { zoom(0.75); });
+        document.getElementById("zoomOut").addEventListener("click", function () { zoom(1.33); });
+        document.getElementById("zoomFit").addEventListener("click", function () { fitView(false); });
+
+        var drag = null;
+        svg.addEventListener("pointerdown", function (e) {
+          drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+          svg.classList.add("dragging");
+          svg.setPointerCapture(e.pointerId);
+        });
+        svg.addEventListener("pointermove", function (e) {
+          if (!drag) return;
+          var rect = svg.getBoundingClientRect();
+          view.x = drag.vx - (e.clientX - drag.x) * (view.w / rect.width);
+          view.y = drag.vy - (e.clientY - drag.y) * (view.h / rect.height);
+          applyView();
+        });
+        ["pointerup", "pointercancel"].forEach(function (ev) {
+          svg.addEventListener(ev, function () { drag = null; svg.classList.remove("dragging"); });
+        });
+        svg.addEventListener("wheel", function (e) {
+          if (!contentBox) return;
+          e.preventDefault();
+          zoom(e.deltaY > 0 ? 1.12 : 0.89);
+        }, { passive: false });
+
+        /* ---------- Form ---------- */
+        var form = document.getElementById("personForm");
+        var els = {
+          name: document.getElementById("fName"), kana: document.getElementById("fKana"),
+          sex: document.getElementById("fSex"), honseki: document.getElementById("fHonseki"),
+          birth: document.getElementById("fBirth"), death: document.getElementById("fDeath"),
+          father: document.getElementById("fFather"), mother: document.getElementById("fMother"),
+          spouse: document.getElementById("fSpouse"), memo: document.getElementById("fMemo"),
+          msg: document.getElementById("formMsg"), title: document.getElementById("formTitle"),
+          submit: document.getElementById("submitBtn"), del: document.getElementById("deleteBtn"),
+          setRoot: document.getElementById("setRootBtn"), tags: document.getElementById("spouseTags")
+        };
+
+        function personOptions(excludeId) {
+          return state.persons.filter(function (p) { return p.id !== excludeId; })
+            .map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + "</option>"; }).join("");
+        }
+        function fillParentSelects() {
+          var ex = state.selectedId;
+          var fVal = els.father.value, mVal = els.mother.value, sVal = els.spouse.value;
+          els.father.innerHTML = '<option value="">（未設定）</option>' + personOptions(ex);
+          els.mother.innerHTML = '<option value="">（未設定）</option>' + personOptions(ex);
+          els.spouse.innerHTML = '<option value="">（選んでください）</option>' + personOptions(ex);
+          els.father.value = fVal; els.mother.value = mVal; els.spouse.value = sVal;
+        }
+        function renderSpouseTags() {
+          els.tags.innerHTML = draftSpouses.map(function (id) {
+            var p = byId(id);
+            if (!p) return "";
+            return '<span class="spouse-tag">' + esc(p.name) + '<button type="button" data-remove-spouse="' + id + '" aria-label="配偶者から外す">×</button></span>';
+          }).join("");
+          els.tags.querySelectorAll("[data-remove-spouse]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var id = Number(b.getAttribute("data-remove-spouse"));
+              draftSpouses = draftSpouses.filter(function (x) { return x !== id; });
+              renderSpouseTags();
+            });
+          });
+        }
+        document.getElementById("addSpouseBtn").addEventListener("click", function () {
+          var v = Number(els.spouse.value);
+          if (v && draftSpouses.indexOf(v) === -1) { draftSpouses.push(v); renderSpouseTags(); }
+          els.spouse.value = "";
+        });
+
+        function clearForm() {
+          state.selectedId = null;
+          draftSpouses = [];
+          form.reset();
+          els.title.textContent = "人物を登録する";
+          els.submit.textContent = "登録する";
+          els.del.hidden = true;
+          els.setRoot.hidden = true;
+          els.msg.textContent = "";
+          renderSpouseTags();
+          render();
+        }
+        function selectPerson(id, scroll) {
+          var p = byId(id);
+          if (!p) return;
+          state.selectedId = id;
+          draftSpouses = p.spouses.slice();
+          els.name.value = p.name; els.kana.value = p.kana || "";
+          els.sex.value = p.sex || ""; els.honseki.value = p.honseki || "";
+          els.birth.value = p.birth || ""; els.death.value = p.death || "";
+          els.memo.value = p.memo || "";
+          fillParentSelects();
+          els.father.value = p.father || ""; els.mother.value = p.mother || "";
+          els.title.textContent = "「" + p.name + "」を編集中";
+          els.submit.textContent = "更新する";
+          els.del.hidden = false;
+          els.setRoot.hidden = false;
+          els.msg.textContent = "";
+          renderSpouseTags();
+          render();
+        }
+        document.getElementById("clearBtn").addEventListener("click", clearForm);
+        els.setRoot.addEventListener("click", function () {
+          if (state.selectedId) { state.rootId = state.selectedId; render(); els.msg.textContent = "この人を家系図の起点にしました。"; }
+        });
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = els.name.value.trim();
+          if (!name) { els.msg.textContent = "氏名を入力してください。"; return; }
+          var father = els.father.value ? Number(els.father.value) : null;
+          var mother = els.mother.value ? Number(els.mother.value) : null;
+          if (father && father === mother) { els.msg.textContent = "父と母に同じ人は選べません。"; return; }
+          var data = {
+            name: name, kana: els.kana.value.trim(), sex: els.sex.value,
+            honseki: els.honseki.value.trim(),
+            birth: els.birth.value.trim(), death: els.death.value.trim(),
+            father: father, mother: mother, memo: els.memo.value.trim()
+          };
+          var target;
+          if (state.selectedId && byId(state.selectedId)) {
+            target = byId(state.selectedId);
+            Object.assign(target, data);
+          } else {
+            target = Object.assign({ id: state.nextId++, spouses: [] }, data);
+            state.persons.push(target);
+            if (!state.rootId) state.rootId = target.id;
+          }
+          /* 配偶者は双方向に結ぶ */
+          var oldSpouses = target.spouses.slice();
+          oldSpouses.forEach(function (sid) {
+            if (draftSpouses.indexOf(sid) === -1) {
+              var sp = byId(sid);
+              if (sp) sp.spouses = sp.spouses.filter(function (x) { return x !== target.id; });
+            }
+          });
+          draftSpouses.forEach(function (sid) {
+            var sp = byId(sid);
+            if (sp && sp.spouses.indexOf(target.id) === -1) sp.spouses.push(target.id);
+          });
+          target.spouses = draftSpouses.slice();
+          els.msg.textContent = state.selectedId ? "更新しました。" : "登録しました。続けて家族を追加できます。";
+          var keepId = target.id;
+          render();
+          selectPerson(keepId, false);
+          els.msg.textContent = "「" + target.name + "」を保存しました。";
+        });
+
+        els.del.addEventListener("click", function () {
+          var p = byId(state.selectedId);
+          if (!p) return;
+          state.persons.forEach(function (x) {
+            if (x.father === p.id) x.father = null;
+            if (x.mother === p.id) x.mother = null;
+            x.spouses = x.spouses.filter(function (s) { return s !== p.id; });
+          });
+          state.persons = state.persons.filter(function (x) { return x.id !== p.id; });
+          if (state.rootId === p.id) state.rootId = null;
+          clearForm();
+        });
+
+        /* ---------- Chips & root select ---------- */
+        function renderChips() {
+          var box = document.getElementById("personChips");
+          if (!state.persons.length) { box.innerHTML = '<span style="font-size:13px; color:var(--ink-soft);">まだいません</span>'; return; }
+          box.innerHTML = state.persons.map(function (p) {
+            var dot = p.sex === "m" ? "var(--male)" : p.sex === "f" ? "var(--female)" : "#999";
+            return '<button type="button" class="chip' + (state.selectedId === p.id ? " on" : "") + '" data-chip="' + p.id + '"><span class="dot" style="background:' + dot + '"></span>' + esc(p.name) + "</button>";
+          }).join("");
+          box.querySelectorAll("[data-chip]").forEach(function (b) {
+            b.addEventListener("click", function () { selectPerson(Number(b.getAttribute("data-chip")), false); });
+          });
+        }
+        function renderRootSelect() {
+          var sel = document.getElementById("rootSelect");
+          var root = pickRoot();
+          sel.innerHTML = state.persons.map(function (p) {
+            return '<option value="' + p.id + '"' + (root && p.id === root.id ? " selected" : "") + ">" + esc(p.name) + "</option>";
+          }).join("");
+        }
+        document.getElementById("rootSelect").addEventListener("change", function (e) {
+          state.rootId = Number(e.target.value);
+          render();
+        });
+
+        /* ---------- Export / Import ---------- */
+        function download(filename, text, type) {
+          var blob = new Blob([text], { type: type || "application/json" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        }
+        document.getElementById("exportBtn").addEventListener("click", function () {
+          var data = { app: "koseki-tadori", version: 2, persons: state.persons, records: state.records };
+          download("koseki-tadori.json", JSON.stringify(data, null, 2));
+        });
+        var importFile = document.getElementById("importFile");
+        document.getElementById("importBtn").addEventListener("click", function () { importFile.click(); });
+        importFile.addEventListener("change", function () {
+          var file = importFile.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(reader.result);
+              var list = Array.isArray(parsed) ? parsed : parsed.persons;
+              if (!Array.isArray(list)) throw new Error("bad format");
+              state.persons = list.filter(function (p) { return p && p.name; }).map(normalizePerson);
+              state.nextId = state.persons.reduce(function (m, p) { return Math.max(m, p.id); }, 0) + 1;
+              if (Array.isArray(parsed.records)) {
+                state.records = parsed.records.filter(function (r) { return r && (r.honseki || r.hittosha); }).map(normalizeRecord);
+                state.nextRecordId = state.records.reduce(function (m, r) { return Math.max(m, r.id); }, 0) + 1;
+              }
+              state.rootId = null;
+              clearForm();
+              clearRecordForm();
+              renderRecords();
+            } catch (err) {
+              els.msg.textContent = "ファイルの読み込みに失敗しました。家系データのJSONファイルを選んでください。";
+            }
+            importFile.value = "";
+          };
+          reader.readAsText(file);
+        });
+        var wipeArmed = false, wipeTimer = null;
+        document.getElementById("wipeBtn").addEventListener("click", function () {
+          var btn = document.getElementById("wipeBtn");
+          if (!wipeArmed) {
+            wipeArmed = true;
+            btn.textContent = "本当に全て消しますか？";
+            wipeTimer = setTimeout(function () { wipeArmed = false; btn.textContent = "全て消す"; }, 4000);
+            return;
+          }
+          clearTimeout(wipeTimer);
+          wipeArmed = false;
+          btn.textContent = "全て消す";
+          state.persons = []; state.rootId = null; state.nextId = 1;
+          state.records = []; state.nextRecordId = 1;
+          clearForm();
+          clearRecordForm();
+          renderRecords();
+        });
+        document.getElementById("svgDownload").addEventListener("click", function () {
+          if (!contentBox) return;
+          var clone = svg.cloneNode(true);
+          clone.setAttribute("viewBox", "0 0 " + contentBox.w + " " + contentBox.h);
+          clone.setAttribute("width", contentBox.w);
+          clone.setAttribute("height", contentBox.h);
+          clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+          var style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+          style.textContent = ".node-card rect{fill:#fffdf6;stroke:#b8a97f}.node-name{font-family:serif;font-weight:700;font-size:14.5px;fill:#2c2620}.node-years{font-size:10.5px;fill:#5d5546}.connector{stroke:#b8a97f;fill:none}.couple-line{stroke:#b23a26;stroke-dasharray:4 3}";
+          clone.insertBefore(style, clone.firstChild);
+          var bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          bg.setAttribute("width", contentBox.w); bg.setAttribute("height", contentBox.h); bg.setAttribute("fill", "#fffdf6");
+          clone.insertBefore(bg, style.nextSibling);
+          download("kakeizu.svg", new XMLSerializer().serializeToString(clone), "image/svg+xml");
+        });
+
+        /* ---------- Sample (fictional) ---------- */
+        document.getElementById("loadSample").addEventListener("click", function () {
+          var raw = [
+            { name: "山田 源蔵", kana: "やまだ げんぞう", sex: "m", birth: "1848", death: "1912", spouses: [2], memo: "架空のサンプル" },
+            { name: "山田 キヨ", kana: "やまだ きよ", sex: "f", birth: "1852", death: "1920", spouses: [1], memo: "架空のサンプル" },
+            { name: "山田 太郎", kana: "やまだ たろう", sex: "m", birth: "1875", death: "1940", father: 1, mother: 2, spouses: [4], memo: "架空のサンプル" },
+            { name: "山田 ハナ", kana: "やまだ はな", sex: "f", birth: "1880", death: "1955", spouses: [3], memo: "架空のサンプル" },
+            { name: "山田 次郎", kana: "やまだ じろう", sex: "m", birth: "1878", death: "1930", father: 1, mother: 2, spouses: [], memo: "架空のサンプル" },
+            { name: "山田 一郎", kana: "やまだ いちろう", sex: "m", birth: "1905", death: "1980", father: 3, mother: 4, spouses: [7], memo: "架空のサンプル" },
+            { name: "山田 良子", kana: "やまだ よしこ", sex: "f", birth: "1910", death: "1995", spouses: [6], memo: "架空のサンプル" },
+            { name: "山田 花子", kana: "やまだ はなこ", sex: "f", birth: "1908", death: "1990", father: 3, mother: 4, spouses: [], memo: "架空のサンプル" },
+            { name: "山田 健一", kana: "やまだ けんいち", sex: "m", birth: "1935", death: "2015", father: 6, mother: 7, spouses: [10], memo: "架空のサンプル" },
+            { name: "山田 美智子", kana: "やまだ みちこ", sex: "f", birth: "1940", death: "", spouses: [9], memo: "架空のサンプル" },
+            { name: "山田 翔太", kana: "やまだ しょうた", sex: "m", birth: "1965", death: "", father: 9, mother: 10, spouses: [], memo: "架空のサンプル" },
+            { name: "山田 葵", kana: "やまだ あおい", sex: "f", birth: "1995", death: "", father: 11, mother: null, spouses: [], memo: "架空のサンプル" }
+          ];
+          state.persons = raw.map(function (p, i) {
+            return Object.assign({ id: i + 1, kana: "", sex: "", honseki: "", birth: "", death: "", father: null, mother: null, spouses: [], memo: "" }, p);
+          });
+          state.nextId = state.persons.length + 1;
+          state.rootId = 1;
+          clearForm();
+          state.records = [
+            { id: 1, honseki: "○○県○○郡○○村 大字○○ 1番地（架空）", hittosha: "山田 源蔵", type: "改製原戸籍（昭和）", status: "got", reqDate: "2026-11-02", gotDate: "2026-11-12", method: "郵送", fee: 750, personId: 1, memo: "架空のサンプル" },
+            { id: 2, honseki: "○○県○○市○○町2番地（架空）", hittosha: "山田 太郎", type: "除籍謄本", status: "sent", reqDate: "2026-11-20", gotDate: "", method: "広域交付", fee: 750, personId: 3, memo: "架空のサンプル" },
+            { id: 3, honseki: "○○県○○市○○町2番地（架空）", hittosha: "山田 一郎", type: "現在戸籍", status: "todo", reqDate: "", gotDate: "", method: "", fee: "", personId: 6, memo: "架空のサンプル" }
+          ];
+          state.nextRecordId = 4;
+          renderRecords();
+        });
+
+        /* ---------- Ledger（請求・取得管理） ---------- */
+        var STATUS_LABEL = { todo: "未請求", sent: "請求済み", got: "取得済み" };
+        var recordFilter = "all";
+        var selectedRecordId = null;
+        var rels = {
+          form: document.getElementById("recordForm"),
+          title: document.getElementById("recordFormTitle"),
+          honseki: document.getElementById("rHonseki"), hittosha: document.getElementById("rHittosha"),
+          person: document.getElementById("rPerson"), type: document.getElementById("rType"),
+          status: document.getElementById("rStatus"), reqDate: document.getElementById("rReqDate"),
+          gotDate: document.getElementById("rGotDate"), method: document.getElementById("rMethod"),
+          fee: document.getElementById("rFee"), memo: document.getElementById("rMemo"),
+          submit: document.getElementById("recordSubmitBtn"), del: document.getElementById("recordDeleteBtn"),
+          msg: document.getElementById("recordMsg"), list: document.getElementById("recordList"),
+          empty: document.getElementById("ledgerEmpty")
+        };
+        function recordById(id) {
+          for (var i = 0; i < state.records.length; i++) if (state.records[i].id === id) return state.records[i];
+          return null;
+        }
+        function fillRecordPersonSelect() {
+          var v = rels.person.value;
+          rels.person.innerHTML = '<option value="">（なし）</option>' + state.persons.map(function (p) {
+            return '<option value="' + p.id + '">' + esc(p.name) + "</option>";
+          }).join("");
+          rels.person.value = v;
+        }
+        function fmtDate(d) { return d ? String(d).replace(/-/g, "/") : "―"; }
+        function renderRecords() {
+          save();
+          fillRecordPersonSelect();
+          var counts = { todo: 0, sent: 0, got: 0 };
+          state.records.forEach(function (r) { counts[r.status] = (counts[r.status] || 0) + 1; });
+          document.getElementById("gotCount").textContent = counts.got;
+          document.getElementById("totalCount").textContent = state.records.length;
+          document.getElementById("cntTodo").textContent = counts.todo;
+          document.getElementById("cntSent").textContent = counts.sent;
+          document.getElementById("cntGot").textContent = counts.got;
+          var pct = state.records.length ? Math.round(counts.got / state.records.length * 100) : 0;
+          document.getElementById("progressFill").style.width = pct + "%";
+          document.getElementById("progressPct").textContent = state.records.length ? pct + "% 取得" : "";
+          document.querySelectorAll(".filter-btn").forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-filter") === recordFilter ? "true" : "false");
+          });
+          var shown = state.records.filter(function (r) { return recordFilter === "all" || r.status === recordFilter; });
+          rels.empty.hidden = shown.length > 0;
+          rels.empty.querySelector(".big").textContent = state.records.length
+            ? "この状態の記録はありません"
+            : "まだ請求の記録がありません";
+          rels.list.innerHTML = shown.map(function (r) {
+            var person = r.personId ? byId(r.personId) : null;
+            var rows = "";
+            rows += "<div><dt>請求日</dt><dd>" + fmtDate(r.reqDate) + "</dd></div>";
+            rows += "<div><dt>取得日</dt><dd>" + fmtDate(r.gotDate) + "</dd></div>";
+            rows += "<div><dt>請求方法</dt><dd>" + esc(r.method || "―") + "</dd></div>";
+            rows += "<div><dt>手数料</dt><dd>" + (r.fee === "" || r.fee == null ? "―" : Number(r.fee).toLocaleString("ja-JP") + "円") + "</dd></div>";
+            if (person) rows += "<div><dt>関連する人物</dt><dd>" + esc(person.name) + "</dd></div>";
+            return '<article class="record-card">' +
+              '<div class="rc-head"><div><div class="rc-honseki">' + esc(r.honseki) + '</div>' +
+              '<div class="rc-sub">筆頭者：' + esc(r.hittosha) + " ／ " + esc(r.type) + '</div></div>' +
+              '<span class="badge ' + r.status + '">' + STATUS_LABEL[r.status] + "</span></div>" +
+              '<dl class="rc-grid">' + rows + "</dl>" +
+              (r.memo ? '<p class="rc-memo">' + esc(r.memo) + "</p>" : "") +
+              '<div class="rc-actions"><button type="button" class="btn small" data-edit-record="' + r.id + '">編集</button>' +
+              '<button type="button" class="btn small danger" data-del-record="' + r.id + '">削除</button></div></article>';
+          }).join("");
+          rels.list.querySelectorAll("[data-edit-record]").forEach(function (b) {
+            b.addEventListener("click", function () { selectRecord(Number(b.getAttribute("data-edit-record"))); });
+          });
+          rels.list.querySelectorAll("[data-del-record]").forEach(function (b) {
+            b.addEventListener("click", function () { deleteRecord(Number(b.getAttribute("data-del-record"))); });
+          });
+        }
+        function clearRecordForm() {
+          selectedRecordId = null;
+          rels.form.reset();
+          rels.title.textContent = "請求を登録する";
+          rels.submit.textContent = "登録する";
+          rels.del.hidden = true;
+          rels.msg.textContent = "";
+        }
+        function selectRecord(id) {
+          var r = recordById(id);
+          if (!r) return;
+          selectedRecordId = id;
+          fillRecordPersonSelect();
+          rels.honseki.value = r.honseki; rels.hittosha.value = r.hittosha;
+          rels.person.value = r.personId || ""; rels.type.value = r.type;
+          rels.status.value = r.status; rels.reqDate.value = r.reqDate || "";
+          rels.gotDate.value = r.gotDate || ""; rels.method.value = r.method || "";
+          rels.fee.value = (r.fee === "" || r.fee == null) ? "" : r.fee; rels.memo.value = r.memo || "";
+          rels.title.textContent = "請求記録を編集中";
+          rels.submit.textContent = "更新する";
+          rels.del.hidden = false;
+          rels.msg.textContent = "";
+          rels.form.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+        function deleteRecord(id) {
+          state.records = state.records.filter(function (r) { return r.id !== id; });
+          if (selectedRecordId === id) clearRecordForm();
+          renderRecords();
+        }
+        rels.form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var honseki = rels.honseki.value.trim(), hittosha = rels.hittosha.value.trim();
+          if (!honseki || !hittosha) { rels.msg.textContent = "本籍地と筆頭者を入力してください。"; return; }
+          var data = {
+            honseki: honseki, hittosha: hittosha, type: rels.type.value, status: rels.status.value,
+            reqDate: rels.reqDate.value, gotDate: rels.gotDate.value, method: rels.method.value,
+            fee: rels.fee.value === "" ? "" : Number(rels.fee.value),
+            personId: rels.person.value ? Number(rels.person.value) : null,
+            memo: rels.memo.value.trim()
+          };
+          var editingId = (selectedRecordId && recordById(selectedRecordId)) ? selectedRecordId : null;
+          if (editingId) {
+            Object.assign(recordById(editingId), data);
+          } else {
+            state.records.push(Object.assign({ id: state.nextRecordId++ }, data));
+          }
+          renderRecords();
+          if (editingId) { selectRecord(editingId); rels.msg.textContent = "更新しました。"; }
+          else { clearRecordForm(); rels.msg.textContent = "登録しました。続けて次の戸籍も登録できます。"; }
+        });
+        document.getElementById("recordClearBtn").addEventListener("click", clearRecordForm);
+        rels.del.addEventListener("click", function () { if (selectedRecordId) deleteRecord(selectedRecordId); });
+        document.querySelectorAll(".filter-btn").forEach(function (b) {
+          b.addEventListener("click", function () { recordFilter = b.getAttribute("data-filter"); renderRecords(); });
+        });
+
+        renderRecords();
+        render();
+      })();
+    </script>
+  </body>
+</html>
